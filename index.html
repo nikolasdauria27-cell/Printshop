@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#12161d;--pn:#1b212b;--pn2:#242c38;--ln:#323c4b;--ink:#eef2f7;--mut:#93a0b4;--acc:#ff6a1a;--ok:#2fd47a;--bad:#ff4d5e;--warn:#ffc23d;--blu:#3aa0ff}
+:root{--gold:#ffc23d;--bg:#12161d;--pn:#1b212b;--pn2:#242c38;--ln:#323c4b;--ink:#eef2f7;--mut:#93a0b4;--acc:#ff6a1a;--ok:#2fd47a;--bad:#ff4d5e;--warn:#ffc23d;--blu:#3aa0ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;position:fixed;inset:0;overscroll-behavior:none;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
@@ -40,7 +40,9 @@ h1,h2,h3,.disp{font-family:"Chakra Petch",Rubik,sans-serif;margin:0}
 #hud>*{pointer-events:auto}
 #logo{font-family:"Chakra Petch";font-weight:700;font-size:15px;letter-spacing:.5px;white-space:nowrap}
 #logo b{color:var(--acc)}
-#money{font-family:"Chakra Petch";font-weight:700;font-size:18px;color:var(--ok);margin-left:6px;white-space:nowrap}
+#money{font-family:"Chakra Petch";font-weight:700;font-size:18px;color:var(--gold);margin-left:6px;white-space:nowrap}
+#bCoins{min-height:28px;height:28px;width:28px;padding:0;border-radius:99px;background:var(--gold);color:#2a1a00;font-weight:700;font-size:18px;border:0}
+.price{color:var(--gold)!important}
 #lvl{display:flex;align-items:center;gap:6px;background:#0008;border:1px solid var(--ln);border-radius:99px;padding:3px 10px 3px 4px}
 #lvl .n{background:var(--acc);color:#1a0d04;font-weight:700;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px}
 #lvl .bar{width:70px;height:6px;background:#fff2;border-radius:9px;overflow:hidden}
@@ -72,7 +74,7 @@ h1,h2,h3,.disp{font-family:"Chakra Petch",Rubik,sans-serif;margin:0}
 </style>
 <div id="hud">
   <div id="logo">PRINT<b>SHOP</b> SIM</div>
-  <div id="money">500 €</div>
+  <div id="money">500 🪙</div><button id="bCoins" title="Coins kaufen">+</button>
   <div id="lvl"><span class="n">1</span><span class="bar"><i></i></span></div>
   <div id="mat"></div>
   <div id="views">
@@ -124,6 +126,20 @@ h1,h2,h3,.disp{font-family:"Chakra Petch",Rubik,sans-serif;margin:0}
 </style>
 <div id="pc"><div class="win"><div id="apps"></div><div id="appv"></div></div></div>
 <div id="modal"><div class="box" id="mbox"></div></div>
+<style>
+#ad{position:fixed;inset:0;z-index:45;display:none;place-items:center;background:#05030cf2;padding:16px}
+#ad .box{width:min(560px,94vw);background:radial-gradient(circle at 30% 20%,#3a1f6b,#140f24 70%);border:1px solid #4a3a7a;border-radius:18px;padding:14px 16px;text-align:center}
+#ad .top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#adC{margin-left:auto;font-family:"Chakra Petch";font-size:18px;min-width:24px}
+#ad img{width:min(380px,70%);height:auto}
+#splash{position:fixed;inset:0;z-index:80;background:#0e0a1c;display:grid;place-items:center;transition:opacity .5s}
+#splash img{width:min(560px,70vw);height:auto;animation:sp 1.6s ease-out both}
+@keyframes sp{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+#title .studio{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));height:42px;width:auto}
+</style>
+<div id="ad"><div class="box"><div class="top"><span class="tag">Werbeplatz · Testmodus</span><b id="adT">Werbung</b><span id="adC">5</span><button class="btn" id="adX" style="display:none">✕ Schließen</button></div>
+<img src="dg-logo.png" alt="DreamerGames"><p style="margin:8px 0 4px">Hier läuft später echte Werbung, zum Beispiel von Google AdMob.</p><p style="color:var(--mut);font-size:12.5px;margin:0 0 10px">Mit der Vollversion ist Schluss mit Werbung.</p><button class="btn acc" id="adBuy">⭐ Vollversion holen</button></div></div>
+<div id="splash"><img src="dg-logo.png" alt="DreamerGames"></div>
 
 <style>
 #title{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 70% 30%,#3a1d0c 0,#12161d 55%);text-align:center;padding:16px}
@@ -147,14 +163,16 @@ h1,h2,h3,.disp{font-family:"Chakra Petch",Rubik,sans-serif;margin:0}
       <button class="btn acc" id="bStart" style="min-width:170px;font-size:16px">▶ Spielen</button>
       <button class="btn" id="bNew" style="display:none">Neues Spiel</button>
     </div>
-    <div class="brands">Creality · Anycubic · Elegoo · Prusa · Bambu Lab · Formlabs</div>
+    <div class="brands">Vortex3D · Nyxel · Lumora · Orbit Labs · Praxis · Formix</div>
   </div>
-  <div class="by">made by Nikolas D’auria</div>
+  <img class="studio" src="dg-logo.png" alt="DreamerGames">
+  <div class="by">© DreamerGames · made by Nikolas D’auria</div>
 </div>
 <div id="rot"><div><div class="ph">📱</div><h2 style="margin:10px 0 6px">Dreh dein Handy quer</h2><p style="color:var(--mut)">Das Spiel ist fürs Querformat gemacht.</p><button class="btn" id="bRot">Trotzdem spielen</button></div></div>
 <div id="load">Werkstatt wird geladen …</div>
 
 <script src="three.min.js"></script>
+<script src="RoomEnvironment.js"></script>
 <script>
 {
 // ===================================================== DATA
@@ -173,6 +191,12 @@ const PT = {
   uvled:{n:'UV-Lichtquelle',p:45,u:'COB-UV-Matrix',up:79,ul:5,q:.5},
   vat:{n:'Harzwanne (FEP)',p:25,u:'nFEP-Wanne',up:39,ul:3,r:1},
   plate:{n:'Bauplattform',p:30,u:'Laser-Plattform',up:55,ul:4,q:.5},
+  nozzle:{n:'Düse 0.4 (Messing)',p:6,u:'Gehärtete Stahldüse',up:24,ul:2},
+  probe:{n:'ABL-Sensor',p:39,opt:1,ul:2,q:.5,fr:.1,d:'Vermisst das Bett automatisch: bessere erste Schicht'},
+  cam:{n:'KI-Kamera',p:89,opt:1,ul:5,cam:1,d:'Erkennt Spaghetti und stoppt Fehldrucke (halbes Material zurück)'},
+  led:{n:'LED-Lichtleiste',p:15,opt:1,ul:1,d:'Helle Druckkammer, sieht stark aus'},
+  filter:{n:'Aktivkohlefilter',p:29,opt:1,ul:3,r:1,d:'Weniger Verschleiß und kein Gestank'},
+  heater:{n:'Harz-Heizung',p:49,opt:1,ul:4,q:.5,fr:.1,d:'Warmes Harz: weniger Fehldrucke, bessere Details'},
   cover:{n:'Elektronik-Deckel',f:1},panel:{n:'Rückwand',f:1},door:{n:'Glastür',f:1},hood:{n:'UV-Haube',f:1},backpanel:{n:'Rückdeckel',f:1}
 };
 const SYM = {
@@ -181,80 +205,150 @@ const SYM = {
   psu:'Der Drucker geht einfach nicht mehr an.',bed:'Die erste Schicht hält nicht, das Bett wird nicht warm.',
   xmotor:'Schichtversatz nach links und rechts.',ymotor:'Schichtversatz nach vorne und hinten.',motorA:'Schichtversatz, ein Motor brummt laut.',motorB:'Die Achsen ruckeln und verschieben sich.',
   zmotor:'Rillen im Druck, die Z-Achse ruckelt.',belts:'Wellen an den Kanten und Geklapper.',screen:'Das Display bleibt schwarz.',
-  lcd:'Nur Teile der Schicht werden belichtet.',uvled:'Das Harz härtet überhaupt nicht mehr aus.',vat:'Die Wanne leckt, das FEP ist gerissen.',plate:'Die Drucke kleben nicht an der Plattform.'
+  lcd:'Nur Teile der Schicht werden belichtet.',nozzle:'Feine Details fehlen, die Düse ist ausgeleiert.',uvled:'Das Harz härtet überhaupt nicht mehr aus.',vat:'Die Wanne leckt, das FEP ist gerissen.',plate:'Die Drucke kleben nicht an der Plattform.'
 };
-const DIRTY_SYM = {hotend:'Die Düse scheint verstopft zu sein.',bed:'Nichts haftet mehr, das Bett ist fettig.',vat:'In der Wanne schwimmen ausgehärtete Reste.',fan:'Der Lüfter ist voller Staub und laut.',plate:'Auf der Plattform klebt altes Harz.'};
-const CLEANABLE = ['hotend','bed','vat','fan','plate'];
+const DIRTY_SYM = {nozzle:'Die Düse ist komplett verstopft.',hotend:'Im Hotend klebt verbranntes Filament.',bed:'Nichts haftet mehr, das Bett ist fettig.',vat:'In der Wanne schwimmen ausgehärtete Reste.',fan:'Der Lüfter ist voller Staub und laut.',plate:'Auf der Plattform klebt altes Harz.'};
+const CLEANABLE = ['hotend','bed','vat','fan','plate','nozzle'];
 
 // slots per architecture: [slot,type,carrier,needs[]]
 const ARCH = {
   bed:[['cover','cover','root',[]],['mainboard','mainboard','root',['cover']],['psu','psu','root',['cover']],
        ['bed','bed','bedc',[]],['ymotor','ymotor','root',[]],['zmotor','zmotor','root',[]],['xmotor','xmotor','root',[]],
-       ['belts','belts','root',[]],['fan','fan','tool',[]],['extruder','extruder','tool',[]],['hotend','hotend','tool',['fan']],['screen','screen','root',[]]],
+       ['belts','belts','root',[]],['fan','fan','tool',[]],['extruder','extruder','tool',[]],['hotend','hotend','tool',['fan']],['nozzle','nozzle','tool',['fan']],['screen','screen','root',[]],['probe','probe','tool',[],1],['cam','cam','root',[],1],['led','led','root',[],1]],
   core:[['door','door','root',[]],['panel','panel','root',[]],['mainboard','mainboard','root',['panel']],['psu','psu','root',['panel']],
         ['bed','bed','bedc',['door']],['zmotor','zmotor','root',['panel']],['motorA','motorA','root',[]],['motorB','motorB','root',[]],
-        ['belts','belts','root',[]],['fan','fan','tool',['door']],['extruder','extruder','tool',['door']],['hotend','hotend','tool',['door','fan']],['screen','screen','root',[]]],
+        ['belts','belts','root',[]],['fan','fan','tool',['door']],['extruder','extruder','tool',['door']],['hotend','hotend','tool',['door','fan']],['nozzle','nozzle','tool',['door','fan']],['screen','screen','root',[]],['probe','probe','tool',['door'],1],['cam','cam','root',[],1],['led','led','root',[],1],['filter','filter','root',['panel'],1]],
   resin:[['hood','hood','root',[]],['backpanel','backpanel','root',[]],['plate','plate','zc',['hood']],['vat','vat','root',['hood','plate']],
          ['lcd','lcd','root',['vat']],['uvled','uvled','root',['lcd']],['zmotor','zmotor','root',['hood']],
-         ['mainboard','mainboard','root',['backpanel']],['psu','psu','root',['backpanel']],['fan','fan','root',['backpanel']],['screen','screen','root',[]]]
+         ['mainboard','mainboard','root',['backpanel']],['psu','psu','root',['backpanel']],['fan','fan','root',['backpanel']],['screen','screen','root',[]],['heater','heater','root',['hood'],1],['cam','cam','root',[],1],['filter','filter','root',['backpanel'],1]]
 };
 const ARCHN = {bed:'Bettschubser (FDM)',core:'CoreXY (FDM)',resin:'Resin (MSLA)'};
 const PRN = [
-  {id:'ender3',b:'Creality',n:'Ender-3 V3 SE',a:'bed',p:199,l:1,q:2,s:2,fc:0x26292e,ac:0x2a7de1},
-  {id:'kobra2',b:'Anycubic',n:'Kobra 2 Neo',a:'bed',p:179,l:1,q:2,s:2.5,fc:0x1d2229,ac:0x1e90ff},
-  {id:'mars4',b:'Elegoo',n:'Mars 4',a:'resin',p:189,l:2,q:3,s:2,fc:0x2a2d33,ac:0xd8352a,hood:0xe03a2a},
-  {id:'a1',b:'Bambu Lab',n:'A1',a:'bed',p:349,l:3,q:3,s:4,fc:0xd9dde2,ac:0x00ae42},
-  {id:'mk4s',b:'Prusa',n:'MK4S',a:'bed',p:849,l:4,q:4,s:3,fc:0x1f2024,ac:0xfa6831},
-  {id:'p1s',b:'Bambu Lab',n:'P1S',a:'core',p:649,l:5,q:4,s:4,fc:0x2b2e33,ac:0x00ae42},
-  {id:'m7',b:'Anycubic',n:'Photon Mono M7',a:'resin',p:299,l:5,q:4,s:2.5,fc:0x24272c,ac:0x1e90ff,hood:0xf0a020},
-  {id:'k1c',b:'Creality',n:'K1C',a:'core',p:449,l:6,q:3,s:5,fc:0x1c1e22,ac:0x2a7de1},
-  {id:'sat4',b:'Elegoo',n:'Saturn 4 Ultra',a:'resin',p:459,l:7,q:5,s:3,fc:0x303339,ac:0xd8352a,hood:0x5a5f68},
-  {id:'core1',b:'Prusa',n:'Core One',a:'core',p:1149,l:8,q:5,s:4,fc:0x1f2024,ac:0xfa6831},
-  {id:'x1c',b:'Bambu Lab',n:'X1-Carbon',a:'core',p:1299,l:9,q:5,s:5,fc:0x15171a,ac:0x00ae42,ams:1},
-  {id:'form3',b:'Formlabs',n:'Form 3',a:'resin',p:2499,l:10,q:5,s:3,fc:0xe8e8e6,ac:0xff7a1a,hood:0xff6a10},
-  {id:'form3b',b:'Formlabs',n:'Form 3B (Dental)',a:'resin',p:3499,l:12,q:5,s:3,fc:0xe8e8e6,ac:0xff7a1a,hood:0xff6a10,dental:1}
+  {id:'ender3',b:'Vortex3D',n:'Nova S1',a:'bed',p:199,l:1,q:2,s:2,fc:0x26292e,ac:0x3d8bff},
+  {id:'kobra2',b:'Nyxel',n:'Kobi Neo',a:'bed',p:179,l:1,q:2,s:2.5,fc:0x1d2229,ac:0x19c3e6},
+  {id:'mars4',b:'Lumora',n:'Moon 4',a:'resin',p:189,l:2,q:3,s:2,fc:0x2a2d33,ac:0xe0457a,hood:0xe0305a},
+  {id:'a1',b:'Orbit Labs',n:'O1',a:'bed',p:349,l:3,q:3,s:4,fc:0xd9dde2,ac:0x23c46b},
+  {id:'mk4s',b:'Praxis',n:'MK4',a:'bed',p:849,l:4,q:4,s:3,fc:0x1f2024,ac:0xff7a2e},
+  {id:'p1s',b:'Orbit Labs',n:'P2',a:'core',p:649,l:5,q:4,s:4,fc:0x2b2e33,ac:0x23c46b},
+  {id:'m7',b:'Nyxel',n:'Prism M7',a:'resin',p:299,l:5,q:4,s:2.5,fc:0x24272c,ac:0x19c3e6,hood:0xf0a020},
+  {id:'k1c',b:'Vortex3D',n:'Turbo K',a:'core',p:449,l:6,q:3,s:5,fc:0x1c1e22,ac:0x3d8bff},
+  {id:'sat4',b:'Lumora',n:'Saturnus Ultra',a:'resin',p:459,l:7,q:5,s:3,fc:0x303339,ac:0xe0457a,hood:0x5a5f68},
+  {id:'core1',b:'Praxis',n:'Core',a:'core',p:1149,l:8,q:5,s:4,fc:0x1f2024,ac:0xff7a2e},
+  {id:'x1c',b:'Orbit Labs',n:'X-Carbon',a:'core',p:1299,l:9,q:5,s:5,fc:0x15171a,ac:0x23c46b,ams:1},
+  {id:'form3',b:'Formix',n:'Pro 3',a:'resin',p:2499,l:10,q:5,s:3,fc:0xe8e8e6,ac:0xff7a1a,hood:0xff6a10},
+  {id:'form3b',b:'Formix',n:'Pro 3D (Dental)',a:'resin',p:3499,l:12,q:5,s:3,fc:0xe8e8e6,ac:0xff7a1a,hood:0xff6a10,dental:1}
 ];
+const LTD = [
+  {id:'ed_neon',base:'ender3',n:'Nova S1 Neon Edition',fc:0x0f0f16,ac:0x39ff88,glow:1,p:690,l:2,q:2.5,s:2.5},
+  {id:'ed_sakura',base:'mars4',n:'Moon 4 Sakura Edition',fc:0xf1d3e0,ac:0xff6fae,hood:0xff9cc8,p:790,l:3,q:3.5,s:2.5},
+  {id:'ed_galaxy',base:'a1',n:'O1 Galaxy Edition',fc:0x2a1a5e,ac:0xb388ff,glow:1,p:1190,l:4,q:3.5,s:4.5},
+  {id:'ed_gold',base:'mk4s',n:'MK4 Gold Edition',fc:0xc9a23a,ac:0x1b1b1b,gold:1,p:2490,l:6,q:5,s:3.5},
+  {id:'ed_lava',base:'k1c',n:'Turbo K Lava Edition',fc:0x1b0f0c,ac:0xff5a1f,glow:1,p:1490,l:6,q:3.5,s:6},
+  {id:'ed_midnight',base:'x1c',n:'X-Carbon Midnight Edition',fc:0x050507,ac:0xff3b3b,glow:1,p:3990,l:9,q:5,s:6,ams:1},
+  {id:'ed_arctic',base:'form3',n:'Pro 3 Arctic Edition',fc:0xf4f8ff,ac:0x3fbfff,hood:0x7fd8ff,p:4990,l:10,q:5,s:3.5}
+];
+for (const e of LTD){ const b = PRN.find(x=>x.id===e.base); PRN.push(Object.assign({}, b, e, {ed:1})); }
 const PR = Object.fromEntries(PRN.map(p=>[p.id,p]));
-const SITES = {Printables:{c:'#fa6831',t:'#1a0b03'},Thingiverse:{c:'#248bfb',t:'#fff'},MakerWorld:{c:'#00ae42',t:'#fff'}};
+const SITES = {PrintVault:{c:'#ff7a2e',t:'#1a0b03'},ModelVerse:{c:'#3f7cff',t:'#fff'},MakerLand:{c:'#18b86a',t:'#fff'}};
 // t = seconds (base), g = gram/ml, q = min quality, sell
+const FIL = {
+  pla:{n:'PLA',p:22,c:'#ff7a2e',l:1}, petg:{n:'PETG',p:27,c:'#3fa7ff',l:1}, silk:{n:'Silk-PLA',p:29,c:'#d9a7ff',l:2},
+  wood:{n:'Holz-PLA',p:32,c:'#a0703c',l:2}, tpu:{n:'TPU (flexibel)',p:35,c:'#2fd47a',l:3,tpu:1}, abs:{n:'ABS',p:28,c:'#eeeeee',l:3,enc:1},
+  glow:{n:'Glow-PLA',p:34,c:'#b8ff6a',l:4,hard:1}, cf:{n:'Carbon-PETG',p:49,c:'#33363b',l:6,hard:1},
+  rstd:{n:'Standard-Resin',p:32,c:'#8a9a5a',l:1,R:1}, rclear:{n:'Klar-Resin',p:39,c:'#a8e6ff',l:3,R:1},
+  rtough:{n:'Tough-Resin',p:45,c:'#5a6577',l:5,R:1}, rdent:{n:'Dental-Resin',p:89,c:'#f4ead8',l:10,R:1}
+};
+const unit = m => FIL[m.mat].R ? ' ml' : ' g';
 const MOD = [
-  ['drache','Flexi-Drache','Printables','Spielzeug','F',50,35,1,12,'🐉','dragon'],
-  ['grid','Gridfinity-Box','Printables','Nützlich','F',35,40,1,6,'📦','box'],
-  ['vase','Spiralvase','Printables','Deko','F',45,60,1,10,'🏺','vase'],
-  ['clip','Kabelclip-Set','Printables','Nützlich','F',15,5,1,3,'📎','clip'],
-  ['gear','Ersatz-Zahnrad','Printables','Ersatzteil','F',20,8,2,8,'⚙️','gear'],
-  ['krieger','Mini-Krieger','Printables','Figur','R',40,15,3,18,'⚔️','fig'],
-  ['fuchs','Low-Poly-Fuchs','Printables','Deko','F',30,25,1,8,'🦊','fox'],
-  ['benchy','3DBenchy','Thingiverse','Test','F',20,15,1,4,'🚤','boat'],
-  ['halter','Handyhalter','Thingiverse','Nützlich','F',25,30,1,7,'📱','stand'],
-  ['schach','Schachfiguren-Set','Thingiverse','Spielzeug','F',70,60,2,22,'♟️','chess'],
-  ['ei','Drachenei-Puzzle','Thingiverse','Spielzeug','F',55,50,2,16,'🥚','egg'],
-  ['helm','Cosplay-Helm','Thingiverse','Cosplay','F',95,380,3,65,'⛑️','helmet'],
-  ['topf','Pflanztopf','Thingiverse','Deko','F',35,80,1,9,'🪴','vase'],
-  ['ring','Ring-Prototyp','Thingiverse','Schmuck','R',25,5,4,25,'💍','ring'],
-  ['schnecke','Gelenk-Schnecke','MakerWorld','Spielzeug','F',30,20,1,9,'🐌','slug'],
-  ['burg','Tabletop-Burg','MakerWorld','Spielzeug','F',60,90,2,18,'🏰','castle'],
-  ['key','Schlüsselanhänger','MakerWorld','Nützlich','F',12,4,1,3,'🔑','clip'],
-  ['litho','Lithophan-Lampe','MakerWorld','Deko','F',80,70,3,30,'💡','vase'],
-  ['buste','Fantasy-Büste','MakerWorld','Figur','R',60,40,4,45,'🗿','fig'],
-  ['wuerfel','Würfel-Set','MakerWorld','Spielzeug','R',30,10,3,14,'🎲','dice'],
-  ['zahn','Zahnmodell','MakerWorld','Dental','R',50,30,4,80,'🦷','tooth',1],
-  ['schiene','Aufbissschiene','Printables','Dental','R',45,20,5,120,'😬','tooth',1]
+  ['drache','Flexi-Drache','PrintVault','Spielzeug','pla',50,35,1,12,'🐉','dragon'],
+  ['grid','Sortier-Box','PrintVault','Nützlich','pla',35,40,1,6,'📦','box'],
+  ['vase','Spiralvase','PrintVault','Deko','silk',45,60,1,12,'🏺','vase'],
+  ['clip','Kabelclip-Set','PrintVault','Nützlich','petg',15,5,1,3,'📎','clip'],
+  ['gear','Ersatz-Zahnrad','PrintVault','Ersatzteil','petg',20,8,2,9,'⚙️','gear'],
+  ['krieger','Mini-Krieger','PrintVault','Figur','rstd',40,15,3,18,'⚔️','fig'],
+  ['fuchs','Low-Poly-Fuchs','PrintVault','Deko','pla',30,25,1,8,'🦊','fox'],
+  ['benchy','Test-Boot','ModelVerse','Test','pla',20,15,1,4,'🚤','boat'],
+  ['halter','Handyhalter','ModelVerse','Nützlich','petg',25,30,1,7,'📱','stand'],
+  ['schach','Schachfiguren-Set','ModelVerse','Spielzeug','wood',70,60,2,24,'♟️','chess'],
+  ['ei','Drachenei-Puzzle','ModelVerse','Spielzeug','silk',55,50,2,18,'🥚','egg'],
+  ['helm','Cosplay-Helm','ModelVerse','Cosplay','abs',95,380,3,70,'⛑️','helmet'],
+  ['topf','Pflanztopf','ModelVerse','Deko','pla',35,80,1,9,'🪴','vase'],
+  ['ring','Ring-Prototyp','ModelVerse','Schmuck','rclear',25,5,4,28,'💍','ring'],
+  ['schnecke','Gelenk-Schnecke','MakerLand','Spielzeug','silk',30,20,1,10,'🐌','slug'],
+  ['burg','Tabletop-Burg','MakerLand','Spielzeug','pla',60,90,2,18,'🏰','castle'],
+  ['key','Schlüsselanhänger','MakerLand','Nützlich','pla',12,4,1,3,'🔑','clip'],
+  ['litho','Lithophan-Lampe','MakerLand','Deko','pla',80,70,3,30,'💡','vase'],
+  ['buste','Fantasy-Büste','MakerLand','Figur','rstd',60,40,4,45,'🗿','fig'],
+  ['wuerfel','Würfel-Set','MakerLand','Spielzeug','rclear',30,10,3,16,'🎲','dice'],
+  ['zahn','Zahnmodell','MakerLand','Dental','rdent',50,30,4,80,'🦷','tooth',1],
+  ['schiene','Aufbissschiene','PrintVault','Dental','rdent',45,20,5,120,'😬','tooth',1],
+  ['huelle','Handyhülle','PrintVault','Nützlich','tpu',30,25,2,12,'📲','stand'],
+  ['sterne','Leuchtsterne-Set','PrintVault','Deko','glow',25,20,1,10,'⭐','clip'],
+  ['drohne','Drohnen-Rahmen','ModelVerse','Ersatzteil','cf',60,70,3,42,'🚁','gear'],
+  ['werkzeug','Werkzeughalter','MakerLand','Nützlich','petg',35,60,1,9,'🧰','box'],
+  ['pokal','Pokal','PrintVault','Deko','silk',50,70,2,16,'🏆','vase'],
+  ['maske','Cosplay-Maske','MakerLand','Cosplay','abs',70,180,3,48,'🎭','helmet'],
+  ['schwert','Cosplay-Schwert','PrintVault','Cosplay','pla',110,450,2,55,'🗡️','dragon'],
+  ['haus','Architekturmodell','ModelVerse','Architektur','wood',80,120,3,60,'🏠','castle'],
+  ['magier','Sammelfigur Magier','PrintVault','Figur','rstd',55,30,4,38,'🧙','fig'],
+  ['rdrache','Resin-Drache','MakerLand','Figur','rstd',70,45,4,52,'🐲','dragon'],
+  ['ohrringe','Ohrringe','MakerLand','Schmuck','rclear',20,4,4,22,'💎','ring'],
+  ['getriebe','Getriebe-Set','ModelVerse','Ersatzteil','petg',45,40,2,20,'🔩','gear'],
+  ['mond','Mondlampe','ModelVerse','Deko','pla',65,90,2,26,'🌙','egg'],
+  ['sohle','Sneaker-Sohle','ModelVerse','Mode','tpu',75,110,3,40,'👟','stand'],
+  ['rcboot','RC-Boot-Rumpf','PrintVault','Modellbau','abs',85,220,3,58,'🛥️','boat'],
+  ['orga','Schreibtisch-Organizer','MakerLand','Nützlich','wood',55,140,2,22,'🗂️','box'],
+  ['vogel','Vogelhaus','ModelVerse','Garten','petg',70,200,2,24,'🐦','castle'],
+  ['auto','Spielzeug-Auto','MakerLand','Spielzeug','pla',35,30,1,9,'🚗','box'],
+  ['brille','Brillengestell','ModelVerse','Mode','rtough',40,15,4,45,'👓','ring'],
+  ['finger','Prothesen-Finger','PrintVault','Medizin','rtough',45,20,4,60,'🦾','fig'],
+  ['schablone','Bohrschablone','ModelVerse','Dental','rdent',35,15,5,95,'🦷','tooth',1],
+  ['krone','Kronen-Modell','PrintVault','Dental','rdent',40,12,5,110,'🦷','tooth',1],
+  ['schild','Logo-Schild','MakerLand','Werbung','pla',30,45,2,15,'🔤','stand'],
+  ['kristall','Kristall-Vase','ModelVerse','Deko','rclear',60,60,4,48,'🔮','vase'],
+  ['armee','Mini-Armee (10 Figuren)','PrintVault','Figur','rstd',90,60,4,85,'🛡️','fig'],
+  ['camhalter','Carbon-Kamerahalter','MakerLand','Ersatzteil','cf',40,35,3,34,'📷','stand'],
+  ['pilz','Leuchtpilz-Lampe','ModelVerse','Deko','glow',45,50,2,20,'🍄','egg']
 ].map(a=>({id:a[0],n:a[1],site:a[2],cat:a[3],mat:a[4],t:a[5],g:a[6],q:a[7],sell:a[8],ic:a[9],sh:a[10],dental:!!a[11],likes:300+((a[5]*97+a[6]*13)%4700)}));
 const MD = Object.fromEntries(MOD.map(m=>[m.id,m]));
+function matIssue(p, m){
+  const d = PR[p.mid], f = FIL[m.mat];
+  if ((d.a==='resin') !== !!f.R) return f.R ? 'Dieses Modell braucht einen Resin-Drucker' : 'Dieses Modell braucht einen FDM-Drucker';
+  if (m.dental && !d.dental) return 'Dental-Modelle gehen nur mit dem Formix Pro 3D';
+  if (f.enc && d.a!=='core') return 'ABS braucht einen geschlossenen CoreXY-Drucker';
+  if (f.tpu && d.a!=='core' && !(p.parts.extruder && p.parts.extruder.tier===2)) return 'TPU braucht einen Dual-Gear-Extruder (Upgrade)';
+  if (f.hard && !(p.parts.nozzle && p.parts.nozzle.tier===2)) return f.n+' braucht eine gehärtete Stahldüse (Upgrade)';
+  return '';
+}
+function modelPossible(m){ const f = FIL[m.mat]; return S.printers.some(p=>{ const d=PR[p.mid]; return p.own && (d.a==='resin')===!!f.R && (!m.dental||d.dental) && (!f.enc||d.a==='core'); }); }
+const TOOLS = [
+  {id:'akku',n:'Akkuschrauber',p:300,l:1,ic:'🪛',d:'Teile schneller aus- und einbauen'},
+  {id:'tablet',n:'Diagnose-Tablet Pro',p:600,l:2,ic:'📟',d:'Diagnose doppelt so schnell'},
+  {id:'ultra',n:'Ultraschall-Reiniger',p:450,l:3,ic:'🫧',d:'Reinigen geht fast sofort'},
+  {id:'dry',n:'Filament-Trockenbox',p:700,l:4,ic:'📦',d:'+0,5 Qualität bei allen FDM-Drucken'},
+  {id:'wash',n:'Wasch- & Härtestation',p:900,l:5,ic:'🧪',d:'Resin-Drucke: +0,5 Qualität und +25 % Verkaufswert'},
+  {id:'multi',n:'Profi-Multimeter',p:350,l:6,ic:'⚡',d:'Ab Level 6 Pflicht: findet versteckte Elektronik-Fehler'}
+];
+const ROOMS = [
+  {n:'Garage',slots:2,p:0,l:1,d:'Klein, aber deins. Platz für 2 Drucker.'},
+  {n:'Werkstatt',slots:4,p:2500,l:3,d:'Backstein, Neonschild, Platz für 4 Drucker.'},
+  {n:'Druck-Studio',slots:6,p:9000,l:6,d:'Edles Studio mit Holzwand und Pflanzen. 6 Drucker.'},
+  {n:'Fabrikhalle',slots:9,p:30000,l:10,d:'Industriehalle mit dreistöckigem Regal. 9 Drucker.'}
+];
 const NAMES = ['Lena K.','Tobias M.','Ayşe Y.','Jonas W.','Mia S.','Leon B.','Sophie R.','Elias H.','Emma F.','Finn G.','Hannah D.','Luca P.','Marie T.','Ben A.','Zahnarztpraxis Dr. Vogel','Makerspace Süd','Cosplay-Crew Nord','Spieleladen Würfelglück','Dentallabor Weiß'];
 
 // ===================================================== STATE
 const SAVE = 'psim_v1';
 let S;
-const fresh = () => ({money:500,xp:0,lvl:1,uid:1,parts:[],prints:[],pla:1000,resin:0,printers:[],jobs:[],active:null,bench:null,slots:2,nextJob:0,stats:{jobs:0,earned:0,prints:0},seen:{}});
+const fresh = () => ({money:500,xp:0,lvl:1,uid:1,parts:[],prints:[],mat:{pla:1000},tools:{},room:0,ltd:{},printers:[],jobs:[],active:null,bench:null,slots:2,nextJob:0,stats:{jobs:0,earned:0,prints:0},seen:{}});
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
 function load(){try{const t=localStorage.getItem(SAVE);if(t)return JSON.parse(t)}catch(e){}return null}
 const uid = () => S.uid++;
 const rnd = (a,b) => a + Math.random()*(b-a);
 const ri = (a,b) => Math.floor(rnd(a,b+1));
 const pick = a => a[Math.floor(Math.random()*a.length)];
-const eur = v => Math.round(v).toLocaleString('de-DE') + ' €';
+const eur = v => Math.round(v).toLocaleString('de-DE') + ' 🪙';
+const euro = v => v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const xpNeed = l => Math.round(120*Math.pow(l,1.35));
 const pname = pt => (PT[pt.type].n && pt.tier===2) ? PT[pt.type].u : PT[pt.type].n;
@@ -262,57 +356,62 @@ const pname = pt => (PT[pt.type].n && pt.tier===2) ? PT[pt.type].u : PT[pt.type]
 function newPart(type, tier=1, hp=100){ return {uid:uid(), type, tier, hp, dirty:false}; }
 function newPrinter(mid, own){
   const d = PR[mid]; const parts = {};
-  for (const [slot,type] of ARCH[d.a]) parts[slot] = newPart(type,1,PT[type].f?100:ri(72,100));
+  for (const [slot,type,,,opt] of ARCH[d.a]) parts[slot] = opt ? null : newPart(type,1,PT[type].f?100:ri(72,100));
   return {uid:uid(), mid, own, parts, diag:false, tested:false, print:null, farm:null};
 }
 const getP = u => S.printers.find(p=>p.uid===u);
-const fnParts = p => ARCH[PR[p.mid].a].filter(s=>!PT[s[1]].f);
+const fnParts = p => ARCH[PR[p.mid].a].filter(s=>!PT[s[1]].f && (!s[4] || p.parts[s[0]]));
+const HIDDEN_T = ['mainboard','psu','screen','lcd','uvled'];
+const hid = pt => pt && S.lvl>=6 && !(S.tools&&S.tools.multi) && HIDDEN_T.includes(pt.type);
 function stats(p){
   const d = PR[p.mid]; let q=d.q, s=d.s, r=1;
-  for (const [slot] of ARCH[d.a]) { const pt=p.parts[slot]; if(pt&&pt.tier===2){const t=PT[pt.type]; q+=t.q||0; s+=t.s||0; r+=(t.r||0)*.15;} }
+  for (const [slot] of ARCH[d.a]) { const pt=p.parts[slot]; if(pt&&(pt.tier===2||PT[pt.type].opt)){const t=PT[pt.type]; q+=t.q||0; s+=t.s||0; r+=(t.r||0)*.15;} }
   return {q:Math.min(5,q), s:Math.min(6,s), r};
 }
 function health(p){
   let worst=100, dirty=0, missing=0;
-  for (const [slot,type] of ARCH[PR[p.mid].a]) { const pt=p.parts[slot]; if(!pt){missing++;continue;} if(PT[type].f) continue; worst=Math.min(worst,pt.hp); if(pt.dirty)dirty++; }
+  for (const [slot,type,,,opt] of ARCH[PR[p.mid].a]) { const pt=p.parts[slot]; if(!pt){ if(!opt) missing++; continue; } if(PT[type].f) continue; worst=Math.min(worst,pt.hp); if(pt.dirty)dirty++; }
   return {worst,dirty,missing};
 }
 const stars = q => '<span class="stars">' + '★'.repeat(Math.floor(q)) + (q%1>=.5?'⯪':'') + '</span>';
 
 // ===================================================== JOBS
-function canPrintMat(mat){ return S.printers.some(p=>p.own && (PR[p.mid].a==='resin') === (mat==='R')); }
+
 function genJob(){
   const L = S.lvl;
-  const pool = PRN.filter(d=>d.l<=L+1);
+  const pool = PRN.filter(d=>d.l<=L+1 && !d.ed);
   const w = [['repair',5],['clean',L>=2?2:1],['upgrade',L>=2?2:0],['print',S.printers.some(p=>p.own)?4:0]];
   let tot = w.reduce((a,b)=>a+b[1],0), r = Math.random()*tot, type='repair';
   for (const [t,x] of w){ if((r-=x)<0){type=t;break;} }
   const cust = pick(NAMES);
   if (type==='print'){
-    const ok = MOD.filter(m => canPrintMat(m.mat) && (!m.dental || S.printers.some(p=>p.own&&PR[p.mid].dental)) && m.q <= Math.min(5, 1+L*.5));
+    const ok = MOD.filter(m => modelPossible(m) && m.q <= Math.min(5, 1+L*.5));
     if (!ok.length) return genJob();
-    const m = pick(ok), cnt = m.sell>30 ? 1 : ri(1, m.sell<8 ? 5 : 3);
-    const minQ = Math.max(m.q, Math.min(4, Math.floor(rnd(1, 1+L*.4))));
-    const reward = Math.round(m.sell*cnt*1.7 + 10 + L*4);
-    return {id:uid(), type, cust, mid:m.id, cnt, minQ, reward, xp:Math.round(18+reward*.4), done:0,
-      subj:`${cnt}× ${m.n}`, txt:`Hi! Ich bräuchte ${cnt}× „${m.n}“ (${m.cat}) in Qualität ${minQ} oder besser. Das Modell findest du auf ${m.site}. Zahle ${eur(reward)}.`};
+    const m = pick(ok), big = L>=8 && m.sell<20 && Math.random()<.3, cnt = big ? ri(6,10) : m.sell>30 ? 1 : ri(1, m.sell<8 ? 5 : 3);
+    const minQ = Math.max(m.q, Math.min(5, Math.floor(rnd(1, 1+L*.42))));
+    const dl = L>=5 ? Math.max(6, 16 - L) + cnt*2 : 0;
+    const reward = Math.round((m.sell*cnt*1.7 + 10 + L*6) * (dl?1.2:1) * (big?1.3:1));
+    return {id:uid(), type, cust, mid:m.id, cnt, minQ, reward, dl, xp:Math.round(18+reward*.4), done:0,
+      subj:`${big?'Großauftrag: ':''}${cnt}× ${m.n}`, txt:`Hi! Ich bräuchte ${cnt}× „${m.n}“ (${m.cat}, ${FIL[m.mat].n}) in Qualität ${minQ} oder besser. Das Modell findest du auf ${m.site}.${dl?` Ich brauche es in ${dl} Minuten!`:''} Zahle ${eur(reward)}.`};
   }
   const d = pick(pool), arch = d.a;
-  const fn = ARCH[arch].filter(s=>!PT[s[1]].f).map(s=>s[0]);
+  const fn = ARCH[arch].filter(s=>!PT[s[1]].f && !s[4]).map(s=>s[0]);
   const job = {id:uid(), type, cust, pm:d.id, faults:[], dirt:[], up:null};
-  const nf = type==='repair' ? Math.min(3, 1 + (Math.random()<.35+L*.04?1:0) + (L>4&&Math.random()<.3?1:0)) : 0;
+  const nf = type==='repair' ? Math.min(4, 1 + Math.floor(L/4) + (Math.random()<.35?1:0)) : 0;
   const cands = fn.slice(); for(let i=0;i<nf;i++){ job.faults.push(cands.splice(ri(0,cands.length-1),1)[0]); }
   if (type==='clean' || Math.random()<.25){ const cl = fn.filter(s=>CLEANABLE.includes(s)&&!job.faults.includes(s)); const n=type==='clean'?ri(1,2):1; for(let i=0;i<n&&cl.length;i++) job.dirt.push(cl.splice(ri(0,cl.length-1),1)[0]); }
-  if (type==='upgrade'){ const ups = fn.filter(s=>PT[s].u && PT[s].ul<=L); job.up = ups.length ? pick(ups) : 'fan'; }
+  if (type==='upgrade'){ const ups = fn.filter(s=>PT[s].u && PT[s].ul<=L); job.up = ups.length ? pick(ups) : 'fan'; if (L>=7){ const u2 = ups.filter(x=>x!==job.up); if (u2.length) job.up2 = pick(u2); } }
+  job.dl = L>=4 && type!=='upgrade' ? Math.max(5, 14 - Math.floor(L/2)) + nf*2 : 0;
   const base = 25 + d.p*.08;
-  let reward = base + job.faults.length*28 + job.dirt.length*14 + (job.up?PT[job.up].up*1.3+20:0) + L*5;
+  let reward = (base + job.faults.length*30 + job.dirt.length*14 + (job.up?PT[job.up].up*1.3+20:0) + (job.up2?PT[job.up2].up*1.3+20:0) + L*9) * (job.dl?1.2:1);
   reward = Math.round(reward/5)*5;
   job.reward = reward; job.xp = Math.round(25 + reward*.35);
   const name = `${d.b} ${d.n}`;
   let txt;
   if (type==='repair') txt = `Hallo, mein ${name} spinnt. ${job.faults.map(f=>SYM[f]).join(' ')}${job.dirt.length?' '+DIRTY_SYM[job.dirt[0]]:''} Kannst du ihn reparieren? Ich zahle ${eur(reward)} plus Teile.`;
   else if (type==='clean') txt = `Moin! Mein ${name} druckt nur noch Murks. ${job.dirt.map(f=>DIRTY_SYM[f]).join(' ')} Einmal komplett reinigen bitte. ${eur(reward)} sind drin.`;
-  else txt = `Hey, ich will mehr aus meinem ${name} rausholen. Bitte bau mir ein „${PT[job.up].u}“ ein (Teil kaufst du, ist im Preis drin). Zahle ${eur(reward)}.`;
+  else txt = `Hey, ich will mehr aus meinem ${name} rausholen. Bitte bau mir ein „${PT[job.up].u}“${job.up2?` und ein „${PT[job.up2].u}“`:''} ein (Teile kaufst du, ist im Preis drin). Zahle ${eur(reward)}.`;
+  if (job.dl) txt += ` Ich brauche ihn in ${job.dl} Minuten zurück!`;
   job.subj = type==='repair' ? `Reparatur: ${name}` : type==='clean' ? `Reinigung: ${name}` : `Upgrade: ${name}`;
   job.txt = txt;
   return job;
@@ -324,35 +423,40 @@ const cv = document.getElementById('c');
 const R = new THREE.WebGLRenderer({canvas:cv, antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,1.75));
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .88;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1f27); scene.fog = new THREE.Fog(0x1a1f27, 9, 16);
 const cam = new THREE.PerspectiveCamera(45, 1, .05, 50);
 function resize(){ const w=innerWidth,h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
-scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a2a20, .55));
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a2a20, .24));
+try { if (THREE.RoomEnvironment){ const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture; } } catch(e){}
 const sun = new THREE.DirectionalLight(0xfff1e0, .9); sun.position.set(2.5,5,3); sun.castShadow = true;
 sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-3,near:.5,far:14}); sun.shadow.bias=-.0006;
 scene.add(sun);
-const lamp = new THREE.PointLight(0xffd7a8, .9, 4.5, 2); lamp.position.set(0,2.05,-.9); scene.add(lamp);
+const lamp = new THREE.PointLight(0xffd7a8, .45, 4.5, 2); lamp.position.set(0,2.05,-.9); scene.add(lamp);
+const spot = new THREE.SpotLight(0xffe0b8, 1.25, 5, .62, .55, 1.4); spot.position.set(0,2.08,-.9); spot.target.position.set(0,.9,-1.05);
+spot.castShadow = true; spot.shadow.mapSize.set(1024,1024); spot.shadow.bias = -.0008; scene.add(spot, spot.target);
 
-const M = (c,o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o));
+const M = (c,o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05,envMapIntensity:.38},o));
 function cnvTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w;c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return t; }
 function bx(w,h,d,mat,x=0,y=0,z=0,par){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; if(par)par.add(m); return m; }
 function cy(r,h,mat,x=0,y=0,z=0,par,seg=20){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),mat); m.position.set(x,y,z); m.castShadow=true; if(par)par.add(m); return m; }
 
 // ---------- room
-const floorT = cnvTex(512,512,(g,w,h)=>{ for(let i=0;i<8;i++){ const l=38+((i*37)%14); g.fillStyle=`hsl(28,38%,${l}%)`; g.fillRect(0,i*64,w,64); g.fillStyle='#0002'; g.fillRect(0,i*64,w,2); for(let k=0;k<6;k++){g.fillStyle=`hsla(25,40%,${l-8}%,.35)`;g.fillRect(Math.random()*w,i*64+Math.random()*60,80+Math.random()*120,1.5);} g.fillStyle='#0003'; g.fillRect(((i*173)%w),i*64,2,64);} });
-floorT.wrapS=floorT.wrapT=THREE.RepeatWrapping; floorT.repeat.set(3,3);
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(14,14), M(0xffffff,{map:floorT,roughness:.75})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
-const wallM = M(0x3d5566,{roughness:.9});
-bx(14,4,.1,wallM,0,2,-3.05,scene); bx(.1,4,14,wallM,-4.6,2,0,scene); bx(.1,4,14,M(0x354a59,{roughness:.9}),5.2,2,0,scene);
+const floorT = cnvTex(1024,1024,(g,w,h)=>{ g.fillStyle='#6d7278'; g.fillRect(0,0,w,h);
+  for(let i=0;i<9000;i++){ const v=90+Math.random()*40; g.fillStyle=`rgba(${v},${v+4},${v+8},.18)`; const r=Math.random()*6+1; g.fillRect(Math.random()*w,Math.random()*h,r,r); }
+  for(let i=0;i<60;i++){ g.fillStyle=`rgba(40,44,50,${Math.random()*.08})`; g.beginPath(); g.arc(Math.random()*w,Math.random()*h,30+Math.random()*120,0,7); g.fill(); }
+  g.strokeStyle='rgba(30,32,36,.55)'; g.lineWidth=3; for(let k=0;k<=2;k++){ g.beginPath(); g.moveTo(k*w/2,0); g.lineTo(k*w/2,h); g.stroke(); g.beginPath(); g.moveTo(0,k*h/2); g.lineTo(w,k*h/2); g.stroke(); } });
+floorT.wrapS=floorT.wrapT=THREE.RepeatWrapping; floorT.repeat.set(3.5,3.5);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14,14), M(0xffffff,{map:floorT,roughness:.42,metalness:.1,envMapIntensity:.9})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const backWall = bx(14,4,.1,M(0x3d5566,{roughness:.9}),0,2,-3.05,scene), leftWall = bx(.1,4,14,M(0x3d5566,{roughness:.9}),-4.6,2,0,scene), rightWall = bx(.1,4,14,M(0x354a59,{roughness:.9}),5.2,2,0,scene);
 bx(14,.12,.12,M(0x222830),0,.06,-2.98,scene);
 // pegboard with tools
 const peg = cnvTex(512,256,(g,w,h)=>{ g.fillStyle='#b98f5e'; g.fillRect(0,0,w,h); g.fillStyle='#6e5134'; for(let x=12;x<w;x+=24)for(let y=12;y<h;y+=24){g.beginPath();g.arc(x,y,3,0,7);g.fill();}
   g.lineCap='round'; const tool=(x,y,c,l)=>{g.strokeStyle=c;g.lineWidth=10;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+l);g.stroke();};
   tool(60,40,'#c0392b',110);tool(100,40,'#d35400',90);tool(140,50,'#7f8c8d',120);tool(180,40,'#2c3e50',100);tool(380,40,'#16a085',110);tool(420,44,'#f39c12',90);tool(460,40,'#8e44ad',100);
-  g.fillStyle='#ff6a1a'; g.font='bold 34px sans-serif'; g.fillText('PRINT SHOP',220,150); g.font='16px sans-serif'; g.fillStyle='#3b2a19'; g.fillText('Reparatur · Upgrades · Druckservice',205,178); });
+  });
 const pegM = new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3), M(0xffffff,{map:peg})); pegM.position.set(0,1.95,-2.99); scene.add(pegM);
 // workbench
 const benchG = new THREE.Group(); benchG.position.set(0,0,-1.1); scene.add(benchG);
@@ -383,9 +487,12 @@ const rgb = new THREE.Mesh(new THREE.PlaneGeometry(.18,.4), new THREE.MeshBasicM
 // farm shelf
 const farmG = new THREE.Group(); farmG.position.set(3.0,0,-2.0); farmG.rotation.y=-.35; scene.add(farmG);
 const shelfM = M(0x4a525e,{metalness:.5,roughness:.45});
-for (const x of [-1.15,1.15]) for (const z of [-.3,.3]) bx(.05,2.1,.05,shelfM,x,1.05,z,farmG);
-for (const y of [.42,1.32]) bx(2.35,.04,.66,M(0x7a6a58),0,y,0,farmG);
-const FARM_SLOTS = []; for (const y of [1.34,.44]) for (const x of [-.75,0,.75]) FARM_SLOTS.push(new THREE.Vector3(x,y,0));
+const shelfG = new THREE.Group(); farmG.add(shelfG);
+function buildShelf(rows){ while (shelfG.children.length) shelfG.remove(shelfG.children[0]); const H = rows===3 ? 3.0 : 2.1;
+  for (const x of [-1.15,1.15]) for (const z of [-.3,.3]) bx(.05,H,.05,shelfM,x,H/2,z,shelfG);
+  for (const y of (rows===3?[.42,1.32,2.22]:[.42,1.32])) bx(2.35,.04,.66,M(0x7a6a58),0,y,0,shelfG); }
+buildShelf(2);
+const FARM_SLOTS = []; for (const y of [1.34,.44,2.24]) for (const x of [-.75,0,.75]) FARM_SLOTS.push(new THREE.Vector3(x,y,0));
 const slotSigns = FARM_SLOTS.map((p,i)=>{ const s=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5), new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.08})); s.rotation.x=-Math.PI/2; s.position.set(p.x,p.y+.005,p.z); farmG.add(s); return s; });
 // boxes decoration
 const cardb = M(0xb08955,{roughness:.9});
@@ -393,6 +500,60 @@ bx(.5,.4,.45,cardb,-3.7,.2,.6,scene).rotation.y=.3; bx(.4,.3,.4,cardb,-3.65,.55,
 // spools on wall shelf
 const wsh = bx(1.6,.04,.25,M(0x7a6a58),-2.6,1.75,-2.85,scene);
 [0xff6a1a,0x2a7de1,0x2fd47a,0xffffff,0x111111,0xe03a8a].forEach((c,i)=>{ const sp=new THREE.Mesh(new THREE.TorusGeometry(.085,.045,10,20),M(c,{roughness:.4})); sp.position.set(-3.25+i*.26,1.87,-2.82); scene.add(sp); });
+
+// ---------- decoration + rooms
+function wallTex(kind){ return cnvTex(1024,512,(g,w,h)=>{
+  if (kind===0){ g.fillStyle='#8a8f96'; g.fillRect(0,0,w,h); const bw=128,bh=64; for(let r=0;r<h/bh+1;r++) for(let k=-1;k<w/bw+1;k++){ const x=k*bw+(r%2?bw/2:0), y=r*bh; const v=130+Math.random()*25; g.fillStyle=`rgb(${v},${v+3},${v+6})`; g.fillRect(x+3,y+3,bw-6,bh-6); } for(let i=0;i<6000;i++){ g.fillStyle=`rgba(0,0,0,${Math.random()*.12})`; g.fillRect(Math.random()*w,Math.random()*h,2,2); } }
+  else if (kind===1){ g.fillStyle='#3b2620'; g.fillRect(0,0,w,h); const bw=96,bh=40; for(let r=0;r<h/bh+1;r++) for(let k=-1;k<w/bw+1;k++){ const x=k*bw+(r%2?bw/2:0), y=r*bh; g.fillStyle=`hsl(${10+Math.random()*10},${34+Math.random()*14}%,${26+Math.random()*12}%)`; g.fillRect(x+3,y+3,bw-6,bh-6); g.fillStyle='rgba(255,255,255,.05)'; g.fillRect(x+3,y+3,bw-6,4); } for(let i=0;i<5000;i++){ g.fillStyle=`rgba(0,0,0,${Math.random()*.15})`; g.fillRect(Math.random()*w,Math.random()*h,2,2); } }
+  else if (kind===2){ g.fillStyle='#1c2233'; g.fillRect(0,0,w,h); for(let x=0;x<w;x+=32){ const l=34+Math.random()*10; g.fillStyle=`hsl(28,45%,${l}%)`; g.fillRect(x+4,0,24,h); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(x+26,0,2,h); } }
+  else { const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#4d5a68'); gr.addColorStop(1,'#3a4552'); g.fillStyle=gr; g.fillRect(0,0,w,h); for(let x=0;x<w;x+=24){ const lg=g.createLinearGradient(x,0,x+24,0); lg.addColorStop(0,'rgba(255,255,255,.10)'); lg.addColorStop(.5,'rgba(0,0,0,.18)'); lg.addColorStop(1,'rgba(255,255,255,.10)'); g.fillStyle=lg; g.fillRect(x,0,24,h); } g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(0,h*.5-3,w,6); }
+}); }
+const WALLS = [];
+function wallMat(i){ if (!WALLS[i]){ const t = wallTex(i); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(i===2?8:6, i===2?2:3); WALLS[i] = M(0xffffff,{map:t,roughness:i===3?.5:.9,metalness:i===3?.3:0}); } return WALLS[i]; }
+// neon sign
+const neonT = cnvTex(512,192,(g,w,h)=>{ g.clearRect(0,0,w,h); g.font='bold 86px sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  for (const [b,a] of [[28,.25],[14,.5],[4,1]]){ g.shadowColor='#ff7a2e'; g.shadowBlur=b; g.fillStyle=`rgba(255,${a>.9?225:140},${a>.9?190:60},${a})`; g.fillText('PRINT SHOP',w/2,h/2); } });
+const neon = new THREE.Mesh(new THREE.PlaneGeometry(1.3,.49), new THREE.MeshBasicMaterial({map:neonT,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+neon.position.set(1.95,2.15,-2.98); scene.add(neon);
+const neonLight = new THREE.PointLight(0xff7a2e,.6,2.5,2); neonLight.position.set(1.95,2.1,-2.6); scene.add(neonLight);
+// DreamerGames poster
+const posterT = new THREE.TextureLoader().load('dg-emblem.png'); posterT.encoding = THREE.sRGBEncoding;
+const poster = new THREE.Mesh(new THREE.PlaneGeometry(.62,.62), new THREE.MeshStandardMaterial({map:posterT,roughness:.5})); poster.position.set(-1.85,1.95,-2.99); scene.add(poster);
+bx(.68,.68,.02,M(0x111111),-1.85,1.95,-3.0,scene);
+// window with night skyline
+const skyT = cnvTex(512,340,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#0b1030'); gr.addColorStop(.7,'#2b2a5e'); gr.addColorStop(1,'#6a3a5e'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+  for(let i=0;i<80;i++){ g.fillStyle=`rgba(255,255,255,${Math.random()*.8})`; g.fillRect(Math.random()*w,Math.random()*h*.5,1.5,1.5); }
+  g.fillStyle='#fff6d8'; g.beginPath(); g.arc(400,70,24,0,7); g.fill();
+  for(let x=0;x<w;){ const bw=30+Math.random()*50, bh=60+Math.random()*150; g.fillStyle='#0a0c18'; g.fillRect(x,h-bh,bw,bh); for(let yy=h-bh+8;yy<h-6;yy+=12) for(let xx=x+5;xx<x+bw-6;xx+=10) if(Math.random()<.35){ g.fillStyle=Math.random()<.5?'#ffd27a':'#9fd0ff'; g.fillRect(xx,yy,5,6); } x+=bw+4; } });
+const winM = new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.0), new THREE.MeshBasicMaterial({map:skyT})); winM.rotation.y=Math.PI/2; winM.position.set(-4.54,1.85,-1.2); scene.add(winM);
+for (const [dy,dz,sy,sz] of [[.52,0,.05,1.6],[-.52,0,.05,1.6],[0,.77,1.1,.05],[0,-.77,1.1,.05],[0,0,1.0,.03],[0,0,.03,1.5]]) bx(.06,sy,sz,M(0xe8e8e8),-4.53,1.85+dy,-1.2+dz,scene);
+const moonLight = new THREE.SpotLight(0x8fb0ff,.35,6,.6,.8,1); moonLight.position.set(-4.3,2.1,-1.2); moonLight.target.position.set(-2.5,.8,-1.2); scene.add(moonLight, moonLight.target);
+// bench props
+const toolbox = new THREE.Group(); toolbox.position.set(-.85,.936,-1.42); scene.add(toolbox);
+bx(.36,.18,.2,M(0xc0392b,{roughness:.35,metalness:.3}),0,.09,0,toolbox); bx(.37,.03,.21,M(0x8e2a20,{metalness:.3}),0,.165,0,toolbox); bx(.18,.025,.03,MAT0(0x222222),0,.2,0,toolbox);
+function MAT0(c){ return M(c,{metalness:.5,roughness:.4}); }
+const spool = new THREE.Group(); spool.position.set(.82,1.03,-1.45); scene.add(spool);
+{ const a=cy(.1,.07,M(0x2fd47a,{roughness:.45}),0,0,0,spool,28); a.rotation.x=Math.PI/2; const b=cy(.035,.072,M(0x111111),0,0,0,spool,16); b.rotation.x=Math.PI/2; for (const z of [-.036,.036]){ const d=cy(.105,.006,M(0x1b1b1b),0,0,z,spool,28); d.rotation.x=Math.PI/2; } }
+const mug = cy(.04,.09,M(0xf2f2f2,{roughness:.3}),-.75,.98,-.78,scene,20); const mugIn = cy(.034,.005,M(0x3b2416),-.75,1.022,-.78,scene,16);
+// plants (studio+)
+const plants = new THREE.Group(); scene.add(plants);
+function plant(x,z,s=1){ const g=new THREE.Group(); g.position.set(x,0,z); g.scale.setScalar(s); cy(.16,.32,M(0xe9e3d6,{roughness:.6}),0,.16,0,g,20); for(let i=0;i<9;i++){ const l=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),M(i%2?0x2e8b57:0x3aa36a,{roughness:.7})); l.position.set(Math.sin(i*2.4)*.13,.42+i*.05,Math.cos(i*2.4)*.13); l.scale.set(1,1.5,.6); l.castShadow=true; g.add(l);} plants.add(g); }
+plant(-4.1,-2.6,1.1); plant(4.7,-2.6,1.3); plant(-1.4,-2.7,.9);
+// factory extras
+const hazard = new THREE.Mesh(new THREE.PlaneGeometry(2.6,.18), new THREE.MeshBasicMaterial({map:cnvTex(256,32,(g,w,h)=>{ g.fillStyle='#f2c200'; g.fillRect(0,0,w,h); g.fillStyle='#111'; for(let x=-32;x<w;x+=32){ g.beginPath(); g.moveTo(x,0); g.lineTo(x+16,0); g.lineTo(x+32,h); g.lineTo(x+16,h); g.fill(); } })}));
+hazard.rotation.x=-Math.PI/2; hazard.position.set(0,.004,.55); farmG.add(hazard);
+const farmSpot = new THREE.SpotLight(0xdfe8ff,.9,6,.7,.6,1.2); farmSpot.position.set(2.6,3.6,-.6); farmSpot.target = farmG; scene.add(farmSpot);
+function applyRoom(){
+  const r = S ? (S.room||0) : 0;
+  backWall.material = wallMat(r);
+  leftWall.material.color.setHex([0x7c838c,0x3d5566,0xe8e2d8,0x46525e][r]); rightWall.material.color.setHex([0x707780,0x354a59,0xded6c9,0x3e4954][r]);
+  floor.material.color.setHex([0xb8bcc2,0xffffff,0xfff1e2,0x9aa3ad][r]);
+  neon.visible = neonLight.visible = r>=1; plants.visible = r>=2; hazard.visible = farmSpot.visible = r>=3;
+  buildShelf(r>=3 ? 3 : 2);
+  slotSigns.forEach((sg,i)=>sg.visible = i < ROOMS[r].slots);
+  VIEWS.farm = r>=3 ? {t:[3.55,1.62,-1.8],d:4.6,th:-.35,ph:.1,min:1.4,max:6} : {t:[3.55,1.12,-1.8],d:3.3,th:-.35,ph:.14,min:1.4,max:5};
+  if (view==='farm') setView('farm');
+}
 
 // ===================================================== PRINTER MODELS (geometry)
 function std(c,o){ return M(c,o); }
@@ -407,7 +568,13 @@ function partMesh(type, tier, d){
   const g = new THREE.Group(); const ac = tier===2 ? 0xd4145a : d.ac;
   const acc = M(ac,{metalness:.4,roughness:.35});
   switch(type){
-    case 'hotend': { bx(.05,.05,.045,tier===2?acc:MAT.alu(),0,0,0,g); const n=new THREE.Mesh(new THREE.ConeGeometry(.012,.022,12),MAT.brass()); n.rotation.x=Math.PI; n.position.y=-.036; g.add(n); bx(.03,.012,.03,MAT.chrome(),0,-.022,0,g); break; }
+    case 'hotend': { bx(.05,.05,.045,tier===2?acc:MAT.alu(),0,0,0,g); bx(.03,.012,.03,MAT.chrome(),0,-.022,0,g); break; }
+    case 'nozzle': { const nm = tier===2 ? M(0x3a3f47,{metalness:.85,roughness:.28}) : MAT.brass(); const n=new THREE.Mesh(new THREE.ConeGeometry(.011,.02,12),nm); n.rotation.x=Math.PI; g.add(n); cy(.012,.01,nm,0,.013,0,g,6); break; }
+    case 'probe': { cy(.009,.035,M(0xd9d9d9,{metalness:.6,roughness:.3}),0,0,0,g,16); cy(.007,.006,M(0xff3b3b,{emissive:0xff2020,emissiveIntensity:.8}),0,-.02,0,g,12); break; }
+    case 'cam': { bx(.04,.03,.03,MAT.black(),0,0,0,g); const l=cy(.009,.012,M(0x223344,{metalness:.5,roughness:.1}),0,0,.018,g,16); l.rotation.x=Math.PI/2; break; }
+    case 'led': { bx(.38,.008,.012,new THREE.MeshBasicMaterial({color:0xfff4e0}),0,0,0,g); break; }
+    case 'filter': { bx(.12,.08,.03,MAT.dark(),0,0,0,g); for(let i=0;i<4;i++) bx(.1,.004,.032,MAT.black(),0,-.025+i*.016,0,g); break; }
+    case 'heater': { bx(.05,.03,.02,M(0xc0392b,{roughness:.4}),0,0,0,g); bx(.03,.004,.021,M(0xffaa33,{emissive:0xff7a1a,emissiveIntensity:.6}),0,.008,0,g); break; }
     case 'extruder': { bx(.05,.04,.04,MAT.dark(),0,0,0,g); bx(.012,.03,.02,acc,.02,.025,0,g); cy(.012,.045,MAT.chrome(),0,.0,.0,g).rotation.z=Math.PI/2; break; }
     case 'fan': { const f=cy(.024,.012,tier===2?acc:MAT.black(),0,0,0,g,20); f.rotation.z=Math.PI/2; const bl=bx(.002,.04,.008,MAT.alu(),.007,0,0,g); g.userData.spin=bl; break; }
     case 'mainboard': { bx(.004,.07,.11,MAT.pcb(),0,0,0,g); for(let i=0;i<5;i++) bx(.008,.01,.012,MAT.black(),.005,-.025+i*.012,-.03,g); bx(.01,.02,.02,MAT.chrome(),.006,.015,.03,g); if(tier===2) bx(.006,.03,.03,acc,.006,-.01,.03,g); break; }
@@ -415,7 +582,7 @@ function partMesh(type, tier, d){
     case 'bed': { bx(.3,.012,.3,tier===2?MAT.pei():MAT.black(),0,0,0,g); bx(.3,.006,.3,MAT.alu(),0,-.009,0,g); break; }
     case 'xmotor': case 'ymotor': case 'zmotor': case 'motorA': case 'motorB': { bx(.042,.042,.042,MAT.motor(),0,0,0,g); bx(.043,.008,.043,MAT.black(),0,.012,0,g); cy(.005,.02,MAT.chrome(),0,.03,0,g); break; }
     case 'belts': { bx(.42,.006,.004,tier===2?acc:MAT.black(),0,0,0,g); bx(.42,.006,.004,tier===2?acc:MAT.black(),0,.022,0,g); break; }
-    case 'screen': { bx(.09,.06,.015,MAT.black(),0,0,0,g); const sc=new THREE.Mesh(new THREE.PlaneGeometry(.075,.045),new THREE.MeshBasicMaterial({color:0x3b8cff})); sc.position.z=.008; g.add(sc); g.userData.disp=sc; break; }
+    case 'screen': { bx(.09,.06,.015,MAT.black(),0,0,0,g); const sc=new THREE.Mesh(new THREE.PlaneGeometry(.075,.045),new THREE.MeshBasicMaterial({color:0x3b8cff,map:screenTex()})); sc.position.z=.008; g.add(sc); g.userData.disp=sc; break; }
     case 'cover': { bx(.008,.075,.36,M(d.fc,{roughness:.5}),0,0,0,g); bx(.009,.02,.06,acc,.0,.0,.12,g); break; }
     case 'panel': { bx(.46,.48,.008,M(d.fc,{roughness:.5}),0,0,0,g); break; }
     case 'door': { bx(.44,.46,.006,MAT.glass(),0,0,0,g); bx(.012,.2,.012,MAT.chrome(),.18,0,.01,g); break; }
@@ -431,13 +598,13 @@ function partMesh(type, tier, d){
 }
 // positions for each slot per arch
 const POS = {
-  bed:{cover:[.215,.045,0],mainboard:[.185,.05,.02],psu:[.15,.04,-.12],bed:[0,0,0],ymotor:[0,.04,.215],zmotor:[-.2,.11,-.06],xmotor:[-.225,.31,-.05],belts:[0,.32,-.03],fan:[.04,-.01,.03],extruder:[0,.05,0],hotend:[0,-.005,.0],screen:[.16,.07,.24]},
-  core:{door:[0,.26,.243],panel:[0,.26,-.243],mainboard:[.1,.08,-.2],psu:[-.1,.06,-.19],bed:[0,0,0],zmotor:[0,.04,-.12],motorA:[-.2,.49,-.2],motorB:[.2,.49,-.2],belts:[0,.5,.0],fan:[.04,-.01,.03],extruder:[0,.05,0],hotend:[0,-.005,0],screen:[-.14,.47,.25]},
-  resin:{hood:[0,.31,.0],backpanel:[0,.08,-.144],plate:[0,0,0],vat:[0,.185,.02],lcd:[0,.163,.02],uvled:[0,.13,.02],zmotor:[0,.44,-.11],mainboard:[.06,.08,-.11],psu:[-.07,.07,-.1],fan:[0,.12,-.135],screen:[0,.08,.141]}
+  bed:{cam:[-.17,.565,-.04],led:[0,.516,-.035],probe:[0,0,0],nozzle:[0,0,0],cover:[.215,.045,0],mainboard:[.185,.05,.02],psu:[.15,.04,-.12],bed:[0,0,0],ymotor:[0,.04,.215],zmotor:[-.2,.11,-.06],xmotor:[-.225,.31,-.05],belts:[0,.32,-.03],fan:[.04,-.01,.03],extruder:[0,.05,0],hotend:[0,-.005,.0],screen:[.16,.07,.24]},
+  core:{cam:[-.19,.49,.19],led:[0,.502,.215],filter:[0,.38,-.215],probe:[0,0,0],nozzle:[0,0,0],door:[0,.26,.243],panel:[0,.26,-.243],mainboard:[.1,.08,-.2],psu:[-.1,.06,-.19],bed:[0,0,0],zmotor:[0,.04,-.12],motorA:[-.2,.49,-.2],motorB:[.2,.49,-.2],belts:[0,.5,.0],fan:[.04,-.01,.03],extruder:[0,.05,0],hotend:[0,-.005,0],screen:[-.14,.47,.25]},
+  resin:{heater:[-.12,.19,.08],cam:[0,.5,-.075],filter:[.1,.12,-.135],hood:[0,.31,.0],backpanel:[0,.08,-.144],plate:[0,0,0],vat:[0,.185,.02],lcd:[0,.163,.02],uvled:[0,.13,.02],zmotor:[0,.44,-.11],mainboard:[.06,.08,-.11],psu:[-.07,.07,-.1],fan:[0,.12,-.135],screen:[0,.08,.141]}
 };
 function buildPrinterObj(p){
   const d = PR[p.mid], a = d.a; const root = new THREE.Group(); root.userData.puid = p.uid;
-  const fm = M(d.fc,{roughness:.5,metalness:.2}), ac = M(d.ac,{metalness:.3,roughness:.4}), ex = MAT.alu();
+  const fm = d.gold ? M(d.fc,{metalness:.85,roughness:.28,envMapIntensity:1}) : M(d.fc,{roughness:.5,metalness:.2}), ac = M(d.ac,{metalness:.3,roughness:.4,emissive:d.glow?d.ac:0,emissiveIntensity:d.glow?.7:0}), ex = MAT.alu();
   const car = {root};
   if (a==='bed'){
     bx(.42,.08,.4,fm,0,.04,0,root); bx(.42,.012,.02,ac,0,.075,.2,root);
@@ -467,6 +634,10 @@ function buildPrinterObj(p){
     car.zc = new THREE.Group(); car.zc.position.set(0,.36,.02); root.add(car.zc);
     bx(.03,.02,.13,ex,0,.05,-.06,car.zc);
   }
+  { const pl = new THREE.Mesh(new THREE.PlaneGeometry(.14,.035), new THREE.MeshBasicMaterial({map:plateTex(d)}));
+    if (a==='bed') pl.position.set(-.1,.042,.2012); else if (a==='core') pl.position.set(.1,.5,.2522); else pl.position.set(0,.137,.1412);
+    root.add(pl);
+    if (d.ed){ const gm = new THREE.MeshBasicMaterial({color:d.ac}); if (a==='bed') bx(.42,.006,.004,gm,0,.004,.2015,root); else if (a==='core') bx(.48,.006,.004,gm,0,.022,.2515,root); else bx(.3,.006,.004,gm,0,.004,.1415,root); } }
   car.parts = {};
   root.userData.car = car;
   for (const [slot,type] of ARCH[a]) if (p.parts[slot]) addPartObj(p, root, slot);
@@ -478,6 +649,8 @@ function addPartObj(p, root, slot){
   const g = partMesh(pt.type, pt.tier, d);
   const pos = POS[d.a][slot]; g.position.set(pos[0],pos[1],pos[2]);
   if (d.a==='bed' && slot==='hotend') g.position.set(0,-.045,.03);
+  if (slot==='nozzle') g.position.set(0,-.083,.03);
+  if (slot==='probe') g.position.set(-.045,-.06,.03);
   if (d.a==='core' && slot==='hotend') g.position.set(0,-.045,.03);
   if (slot==='extruder') g.position.set(0,.05,.03);
   if (slot==='fan') g.position.set(.045,-.04,.035);
@@ -492,7 +665,7 @@ function addPartObj(p, root, slot){
 function tintPart(p, slot){
   const root = OBJ[p.uid]; if(!root) return; const g = root.userData.car.parts[slot]; const pt = p.parts[slot]; if(!g||!pt) return;
   let em = 0x000000;
-  if (p.diag && !PT[pt.type].f){ if (pt.hp<50) em = 0x6a0010; else if (pt.dirty) em = 0x3a2400; }
+  if (p.diag && !PT[pt.type].f && !hid(pt)){ if (pt.hp<50) em = 0x6a0010; else if (pt.dirty) em = 0x3a2400; }
   else if (pt.dirty && p.diag) em = 0x3a2400;
   if (HL.slot===slot && HL.p===p.uid) em = 0x7a3a00;
   g.traverse(o=>{ if(o.isMesh && o.material.emissive) o.material.emissive.setHex(em); });
@@ -534,13 +707,21 @@ function printGeom(sh){
   }
   return g;
 }
+let _scrT = null;
+function screenTex(){ if (_scrT) return _scrT; _scrT = cnvTex(128,80,(g,w,h)=>{ g.fillStyle='#0b1420'; g.fillRect(0,0,w,h); g.fillStyle='#ffffff'; g.fillRect(8,8,60,8); g.fillStyle='#9fb3c8'; g.fillRect(8,22,90,5); g.fillRect(8,31,70,5); g.fillStyle='#2a3a4c'; g.fillRect(8,52,112,12); g.fillStyle='#ffffff'; g.fillRect(8,52,70,12); g.beginPath(); g.arc(108,20,10,0,7); g.fill(); }); return _scrT; }
+const PLATES = {};
+function plateTex(d){ const k = d.b+'|'+d.n+'|'+(d.ed?1:0); if (PLATES[k]) return PLATES[k];
+  return PLATES[k] = cnvTex(256,64,(g,w,h)=>{ g.fillStyle = d.ed ? '#1a1206' : '#0d0f12'; g.fillRect(0,0,w,h); g.strokeStyle = d.ed ? '#ffc23d' : '#2a2f36'; g.lineWidth = 4; g.strokeRect(2,2,w-4,h-4);
+    g.fillStyle = '#'+d.ac.toString(16).padStart(6,'0'); g.font = 'bold 26px sans-serif'; g.fillText(d.b.toUpperCase(),12,30);
+    g.fillStyle = '#d6dde6'; g.font = '17px sans-serif'; g.fillText(d.n.replace(' (Dental)',''),12,54);
+    if (d.ed){ g.fillStyle = '#ffc23d'; g.font = 'bold 15px sans-serif'; g.fillText('★ LIMITED',w-100,24); } }); }
 const PRINT_COLORS = [0xff6a1a,0x2a7de1,0x2fd47a,0xf2f2f2,0xe03a8a,0xffc23d,0x9b59b6];
 function attachPrintMesh(p){
   const o = OBJ[p.uid]; if(!o) return; const car=o.userData.car;
   if (car.printMesh){ car.printMesh.parent.remove(car.printMesh); car.printMesh=null; }
   if (!p.print) return;
   const m = MD[p.print.mid]; const g = printGeom(m.sh);
-  const col = p.print.fail ? 0x777777 : (PR[p.mid].a==='resin' ? 0x8a9a5a : PRINT_COLORS[p.print.col||0]);
+  const col = p.print.fail ? 0x777777 : (m.mat==='pla' ? PRINT_COLORS[p.print.col||0] : parseInt(FIL[m.mat].c.slice(1),16));
   g.traverse(x=>{ if(x.isMesh){ x.material = x.material.clone(); x.material.color.setHex(col); }});
   const d = PR[p.mid];
   if (d.a==='resin'){ g.rotation.x=Math.PI; g.position.set(0,-.008,0); (car.zc).add(g); }
@@ -615,13 +796,14 @@ const SFX = {
 const $ = id => document.getElementById(id);
 function toast(msg, cls=''){ const d=document.createElement('div'); d.textContent=msg; if(cls)d.className=cls; $('toast').appendChild(d); setTimeout(()=>d.remove(),2600); while($('toast').children.length>3) $('toast').firstChild.remove(); }
 function showTip(html,x,y){ const t=$('tip'); if(!html){t.style.display='none';return;} t.innerHTML=html; t.style.display='block'; t.style.left=Math.min(innerWidth-230,x+12)+'px'; t.style.top=Math.max(50,y-50)+'px'; clearTimeout(showTip.h); showTip.h=setTimeout(()=>t.style.display='none',2500); }
-function modal(html, acts){ $('mbox').innerHTML = html + '<div class="acts">' + acts.map((a,i)=>`<button class="btn ${a.c||''}" data-i="${i}">${a.t}</button>`).join('') + '</div>'; $('modal').style.display='grid';
+const MQ = [];
+function modal(html, acts){ if ($('modal').style.display==='grid'){ MQ.push([html,acts]); return; } $('mbox').innerHTML = html + '<div class="acts">' + acts.map((a,i)=>`<button class="btn ${a.c||''}" data-i="${i}">${a.t}</button>`).join('') + '</div>'; $('modal').style.display='grid';
   $('mbox').querySelectorAll('.acts .btn').forEach(b=>b.onclick=()=>{ SFX.click(); const a=acts[+b.dataset.i]; if(!a.keep) closeModal(); a.f&&a.f(); }); }
-function closeModal(){ $('modal').style.display='none'; }
+function closeModal(){ $('modal').style.display='none'; if (MQ.length){ const n = MQ.shift(); setTimeout(()=>modal(n[0], n[1]), 180); } }
 function addMoney(v){ S.money+=v; if(v>0){S.stats.earned+=v;} }
 function addXP(v){ S.xp+=v; let up=false; while(S.xp>=xpNeed(S.lvl)){ S.xp-=xpNeed(S.lvl); S.lvl++; up=true; } if(up){ SFX.lvl(); const un = PRN.filter(d=>d.l===S.lvl).map(d=>d.b+' '+d.n); const uu = Object.values(PT).filter(t=>t.ul===S.lvl).map(t=>t.u);
   setTimeout(()=>modal(`<h3>⭐ Level ${S.lvl}!</h3><p>Neue Aufträge mit mehr Geld sind freigeschaltet.</p>${un.length?`<p><b>Neue Drucker im Shop:</b> ${esc(un.join(', '))}</p>`:''}${uu.length?`<p><b>Neue Upgrades:</b> ${esc(uu.join(', '))}</p>`:''}<p>Druckfarm: bis zu ${maxSlots()} Plätze möglich.</p>`,[{t:'Weiter',c:'acc'}]),400); } }
-const maxSlots = () => Math.min(6, 2 + Math.floor(S.lvl/2));
+const maxSlots = () => ROOMS[S.room||0].slots;
 
 // ===================================================== BENCH LOGIC
 let mode = 'look', selFarm = null, busy = false;
@@ -638,10 +820,10 @@ function partTap(p, slot, x, y){
     const bl = blockers(p, slot); if (bl.length){ SFX.bad(); toast(`Komme nicht ran: erst ${bl.map(s=>PT[p.parts[s].type].n).join(' + ')} ausbauen`,'r'); return; }
     if (!pt.dirty){ toast(p.diag?'Ist schon sauber ✨':'Sieht sauber aus. Diagnose zeigt mehr.'); return; }
     busy=true; SFX.scan(); toast('🧽 Reinige …'); const g=OBJ[p.uid].userData.car.parts[slot]; const y0=g.rotation.z;
-    tween(1.1,t=>{g.rotation.z=y0+Math.sin(t*40)*.03;},()=>{g.rotation.z=y0; pt.dirty=false; busy=false; p.tested=false; SFX.ok(); toast('Sauber! ✨','g'); refreshTints(p); save(); ui();});
+    tween(S.tools.ultra?.25:1.1,t=>{g.rotation.z=y0+Math.sin(t*40)*.03;},()=>{g.rotation.z=y0; pt.dirty=false; busy=false; p.tested=false; SFX.ok(); toast('Sauber! ✨','g'); refreshTints(p); save(); ui();});
     return;
   }
-  const info = PT[pt.type].f ? 'Abdeckung' : (p.diag ? `Zustand ${Math.round(pt.hp)}%${pt.hp<50?' – <b style="color:var(--bad)">defekt</b>':''}${pt.dirty?' · <b style="color:var(--warn)">verschmutzt</b>':''}` : 'Zustand: ? (Diagnose starten)');
+  const info = PT[pt.type].f ? 'Abdeckung' : (p.diag && hid(pt)) ? '⚡ Elektronik – nur mit Multimeter prüfbar' : (p.diag ? `Zustand ${Math.round(pt.hp)}%${pt.hp<50?' – <b style="color:var(--bad)">defekt</b>':''}${pt.dirty?' · <b style="color:var(--warn)">verschmutzt</b>':''}` : 'Zustand: ? (Diagnose starten)');
   showTip(`<b>${esc(pname(pt))}</b>${pt.tier===2?' <span class="tag" style="color:#ff5fa0">PRO</span>':''}<br>${info}`, x, y);
 }
 function refreshTints(p){ for (const [slot] of ARCH[PR[p.mid].a]) tintPart(p, slot); }
@@ -652,7 +834,7 @@ function removePart(p, slot){
   g.parent.remove(g); scene.add(g); g.position.copy(wp); g.scale.copy(ws);
   const end = new THREE.Vector3(); tray.getWorldPosition(end); end.y+=.08;
   const st = wp.clone();
-  tween(.55,t=>{ const e=t*t*(3-2*t); g.position.lerpVectors(st,end,e); g.position.y += Math.sin(t*Math.PI)*.25; g.scale.copy(ws).multiplyScalar(1-.5*e); },()=>{ scene.remove(g); busy=false; });
+  tween(S.tools.akku?.3:.55,t=>{ const e=t*t*(3-2*t); g.position.lerpVectors(st,end,e); g.position.y += Math.sin(t*Math.PI)*.25; g.scale.copy(ws).multiplyScalar(1-.5*e); },()=>{ scene.remove(g); busy=false; });
   delete o.userData.car.parts[slot];
   p.parts[slot] = null; p.tested = false;
   if (!PT[pt.type].f) S.parts.push(pt); else p['_'+slot] = pt;
@@ -662,10 +844,11 @@ function installPart(p, slot, pt){
   if (PT[pt.type].f){ p.parts[slot] = pt; }
   else { S.parts = S.parts.filter(x=>x.uid!==pt.uid); p.parts[slot] = pt; }
   const g = addPartObj(p, OBJ[p.uid], slot); const y0 = g.position.y; g.position.y += .3;
-  busy=true; SFX.screw(); tween(.45,t=>{ g.position.y = y0 + .3*(1-t)*(1-t); },()=>{busy=false;});
+  busy=true; SFX.screw(); tween(S.tools.akku?.25:.45,t=>{ g.position.y = y0 + .3*(1-t)*(1-t); },()=>{busy=false;});
   p.tested = false; toast(`${pname(pt)} eingebaut`,'g'); save(); ui();
 }
 function emptySlots(p){ return ARCH[PR[p.mid].a].filter(s=>!p.parts[s[0]]); }
+const reqEmpty = p => emptySlots(p).filter(s=>!s[4]);
 function openInstall(){
   const p = getP(S.bench); if(!p) return; const es = emptySlots(p);
   if (!es.length){ toast('Alle Plätze sind belegt'); return; }
@@ -674,14 +857,14 @@ function openInstall(){
   for (const [slot,type] of es){
     if (PT[type].f){ rows.push({slot, pt:p['_'+slot] || newPart(type), label:`${PT[type].n} wieder anbringen`, sub:'Abdeckung'}); continue; }
     const inv = S.parts.filter(x=>x.type===type).sort((a,b)=>(b.tier-a.tier)||(b.hp-a.hp));
-    if (!inv.length) rows.push({slot, none:true, label:PT[type].n});
+    if (!inv.length) rows.push({slot, none:true, opt:!!PT[type].opt, label:PT[type].n});
     for (const x of inv) rows.push({slot, pt:x, label:pname(x), sub:`Zustand ${Math.round(x.hp)}%${x.dirty?' · verschmutzt':''}`, pro:x.tier===2, bad:x.hp<50});
   }
-  html += '<div style="display:flex;flex-direction:column;gap:6px">' + rows.map((r,i)=> r.none ? `<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h4>${esc(r.label)}</h4><div class="sub" style="color:var(--bad)">Nicht im Lager – im Shop bestellen</div></div><button class="btn" data-shop="${esc(ARCH[PR[p.mid].a].find(s=>s[0]===r.slot)[1])}">🛒 Shop</button></div>`
+  html += '<div style="display:flex;flex-direction:column;gap:6px">' + rows.map((r,i)=> r.none ? `<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h4>${esc(r.label)}</h4><div class="sub" style="color:${r.opt?'var(--mut)':'var(--bad)'}">${r.opt?'Optionales Upgrade – im Shop unter Upgrades':'Nicht im Lager – im Shop bestellen'}</div></div><button class="btn" data-shop="${r.opt?'upgrades':'teile'}">🛒 Shop</button></div>`
     : `<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h4>${esc(r.label)} ${r.pro?'<span class="tag" style="color:#ff5fa0">PRO</span>':''}</h4><div class="sub" style="${r.bad?'color:var(--bad)':''}">${esc(r.sub)}</div></div><button class="btn ok" data-i="${i}">Einbauen</button></div>`).join('') + '</div>';
   modal(html, [{t:'Schließen'}]);
   $('mbox').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const r=rows[+b.dataset.i]; closeModal(); if(PT[r.pt.type].f) delete p['_'+r.slot]; installPart(p, r.slot, r.pt); });
-  $('mbox').querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{ closeModal(); openPC('shop','teile', PR[p.mid].a); });
+  $('mbox').querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{ closeModal(); openPC('shop',b.dataset.shop, PR[p.mid].a); });
 }
 function diagnose(){
   const p = getP(S.bench); if(!p||busy) return;
@@ -689,9 +872,9 @@ function diagnose(){
   busy = true; SFX.scan();
   const o = OBJ[p.uid]; const ring = new THREE.Mesh(new THREE.TorusGeometry(.45,.006,8,48), new THREE.MeshBasicMaterial({color:0x2fd47a,transparent:true,opacity:.9}));
   ring.rotation.x = Math.PI/2; scene.add(ring); const bp = o.position;
-  tween(1.8,t=>{ ring.position.set(bp.x, bp.y + t*.8, bp.z); ring.material.opacity=.9*(1-t*.5); },()=>{ scene.remove(ring); p.diag=true; busy=false; refreshTints(p); SFX.ok();
-    const bad = fnParts(p).filter(s=>p.parts[s[0]]&&p.parts[s[0]].hp<50).length, dirty = fnParts(p).filter(s=>p.parts[s[0]]&&p.parts[s[0]].dirty).length;
-    toast(bad||dirty ? `Diagnose: ${bad} defekt, ${dirty} verschmutzt` : 'Diagnose: alles in Ordnung ✅', bad||dirty?'r':'g'); save(); ui(); });
+  tween(S.tools.tablet?.9:1.8,t=>{ ring.position.set(bp.x, bp.y + t*.8, bp.z); ring.material.opacity=.9*(1-t*.5); },()=>{ scene.remove(ring); p.diag=true; busy=false; refreshTints(p); SFX.ok();
+    const bad = fnParts(p).filter(s=>p.parts[s[0]]&&!hid(p.parts[s[0]])&&p.parts[s[0]].hp<50).length, dirty = fnParts(p).filter(s=>p.parts[s[0]]&&p.parts[s[0]].dirty).length, hidN = fnParts(p).filter(s=>hid(p.parts[s[0]])).length;
+    toast((bad||dirty ? `Diagnose: ${bad} defekt, ${dirty} verschmutzt` : 'Diagnose: Mechanik in Ordnung ✅') + (hidN?' · ⚡ Elektronik ungeprüft (Multimeter fehlt)':''), bad||dirty?'r':'g'); save(); ui(); });
 }
 function testPrint(){
   const p = getP(S.bench); if(!p||busy) return;
@@ -700,7 +883,7 @@ function testPrint(){
   const o = OBJ[p.uid], car = o.userData.car, d = PR[p.mid];
   const ok = h.missing===0 && h.worst>=50 && h.dirty===0;
   let reason = '';
-  if (h.missing){ const miss = emptySlots(p)[0]; reason = `${PT[miss[1]].n} fehlt!`; }
+  if (h.missing){ const miss = reqEmpty(p)[0]; reason = `${PT[miss[1]].n} fehlt!`; }
   else if (h.worst<50){ const w = fnParts(p).map(s=>p.parts[s[0]]).sort((a,b)=>a.hp-b.hp)[0]; reason = failText(w.type); }
   else if (h.dirty){ const w = fnParts(p).map(s=>p.parts[s[0]]).find(x=>x.dirty); reason = DIRTY_SYM[w.type] || 'Etwas ist verschmutzt.'; }
   const powered = p.parts.psu && p.parts.psu.hp>=50 && p.parts.mainboard && p.parts.mainboard.hp>=50;
@@ -727,10 +910,10 @@ function testPrint(){
     save(); ui();
   });
 }
-function failText(type){ return ({hotend:'Kein Filament kommt raus.',extruder:'Extruder rutscht durch.',fan:'Alles verschmolzen.',bed:'Druck löst sich vom Bett.',xmotor:'Schichtversatz!',ymotor:'Schichtversatz!',motorA:'Schichtversatz!',motorB:'Schichtversatz!',zmotor:'Z-Achse hängt.',belts:'Wellige Kanten.',screen:'Display tot.',lcd:'Löcher in den Schichten.',uvled:'Harz bleibt flüssig.',vat:'Harz läuft aus!',plate:'Druck fällt in die Wanne.'})[type] || 'Spaghetti!'; }
+function failText(type){ return ({nozzle:'Feine Details fehlen.',hotend:'Kein Filament kommt raus.',extruder:'Extruder rutscht durch.',fan:'Alles verschmolzen.',bed:'Druck löst sich vom Bett.',xmotor:'Schichtversatz!',ymotor:'Schichtversatz!',motorA:'Schichtversatz!',motorB:'Schichtversatz!',zmotor:'Z-Achse hängt.',belts:'Wellige Kanten.',screen:'Display tot.',lcd:'Löcher in den Schichten.',uvled:'Harz bleibt flüssig.',vat:'Harz läuft aus!',plate:'Druck fällt in die Wanne.'})[type] || 'Spaghetti!'; }
 function jobDone(job, p){
   if (!p.tested) return false;
-  if (job.type==='upgrade') return p.parts[job.up] && p.parts[job.up].tier===2;
+  if (job.type==='upgrade') return p.parts[job.up] && p.parts[job.up].tier===2 && (!job.up2 || (p.parts[job.up2] && p.parts[job.up2].tier===2));
   return true;
 }
 function deliver(){
@@ -746,16 +929,17 @@ function deliver(){
   busy = true; const o = OBJ[p.uid];
   tween(.8,t=>{ o.position.x = BENCH_POS.x + t*t*3; o.position.y = BENCH_POS.y + Math.sin(t*Math.PI)*.2; },()=>{
     dropObj(p); S.printers = S.printers.filter(x=>x!==p); S.bench=null; S.active=null; S.jobs=S.jobs.filter(j=>j!==job);
-    addMoney(job.reward); S.stats.jobs++; SFX.cash(); toast(`+${eur(job.reward)} von ${job.cust}`,'g'); addXP(job.xp); fillJobs(); busy=false; save(); ui();
+    if (job.due && Date.now() > job.due){ job.reward = Math.round(job.reward*.5); toast('⏰ Zu spät! Der Kunde zahlt nur die Hälfte','r'); }
+    addMoney(job.reward); S.stats.jobs++; SFX.cash(); toast(`+${eur(job.reward)} von ${job.cust}`,'g'); addXP(job.xp); fillJobs(); busy=false; save(); ui(); afterJob(job.reward);
   });
 }
 function acceptJob(job){
-  if (job.type==='print'){ S.seen[job.id]=1; job.acc=true; toast('Auftrag angenommen – druck die Teile in deiner Farm','g'); save(); renderApp(); ui(); return; }
+  if (job.type==='print'){ S.seen[job.id]=1; job.acc=true; if (job.dl) job.due = Date.now() + job.dl*60000; toast('Auftrag angenommen – druck die Teile in deiner Farm','g'); save(); renderApp(); ui(); return; }
   if (S.bench){ toast('Die Werkbank ist belegt','r'); SFX.bad(); return; }
   const p = newPrinter(job.pm, false);
   for (const f of job.faults) p.parts[f].hp = ri(0,22);
   for (const f of job.dirt) p.parts[f].dirty = true;
-  p.jobId = job.id; S.printers.push(p); S.bench = p.uid; S.active = job.id; job.acc = true;
+  p.jobId = job.id; S.printers.push(p); S.bench = p.uid; S.active = job.id; job.acc = true; if (job.dl) job.due = Date.now() + job.dl*60000;
   const o = placeObj(p); const y0=o.position.y; o.position.y += 1.2;
   tween(.7,t=>{ o.position.y = y0 + 1.2*(1-t)*(1-t); },()=>{ SFX.screw(); });
   closePC(); setView('bench'); mode='look'; save(); ui(); toast('Drucker ist da – leg los! 🔧','g');
@@ -769,26 +953,37 @@ function toFarm(p){
   const free = freeSlot(); if (free<0){ toast('Kein freier Farm-Platz','r'); return; }
   dropObj(p); S.bench=null; p.farm=free; placeObj(p); toast(`${PR[p.mid].n} steht wieder in der Farm`,'g'); save(); ui();
 }
+function sellValue(p){ const d=PR[p.mid], h=health(p); return Math.round(d.p * (d.ed?1.25:.55) * (.5 + .5*Math.max(0,Math.min(100,h.worst))/100)); }
+function sellPrinter(p){
+  if (S.printers.filter(x=>x.own).length<=1){ toast('Deinen letzten Drucker kannst du nicht verkaufen','r'); return; }
+  const d = PR[p.mid], v = sellValue(p);
+  modal(`<h3>${esc(d.b+' '+d.n)} verkaufen?</h3><p>Du bekommst <b style="color:var(--gold)">${eur(v)}</b>.${d.ed?' Limited Editions sind bei Sammlern heiß begehrt!':''}</p>`,[{t:'Abbrechen'},{t:'Verkaufen',c:'acc',f:()=>{ dropObj(p); S.printers=S.printers.filter(x=>x!==p); addMoney(v); SFX.cash(); selFarm=null; toast(`+${eur(v)}`,'g'); save(); ui(); }}]);
+}
 function freeSlot(){ for (let i=0;i<S.slots;i++) if (!S.printers.some(p=>p.own&&p.farm===i)) return i; return -1; }
 
 // ===================================================== FARM PRINTING
 function startPrint(p, mid){
-  const m = MD[m_id(mid)]; const d = PR[p.mid];
-  if ((d.a==='resin') !== (m.mat==='R')){ toast(m.mat==='R'?'Dieses Modell braucht einen Resin-Drucker':'Dieses Modell braucht einen FDM-Drucker','r'); return false; }
-  if (m.dental && !d.dental){ toast('Dental-Modelle gehen nur mit dem Form 3B','r'); return false; }
-  if (m.mat==='R' ? S.resin < m.g : S.pla < m.g){ toast(m.mat==='R'?'Zu wenig Resin – im Shop kaufen':'Zu wenig Filament – im Shop kaufen','r'); SFX.bad(); return false; }
+  const m = MD[mid]; const d = PR[p.mid];
+  const iss = matIssue(p, m); if (iss){ toast(iss,'r'); SFX.bad(); return false; }
+  if ((S.mat[m.mat]||0) < m.g){ toast(`Zu wenig ${FIL[m.mat].n} – im Shop kaufen`,'r'); SFX.bad(); return false; }
   if (health(p).missing){ toast('Dem Drucker fehlen Teile','r'); return false; }
   const st = stats(p), h = health(p);
-  if (m.mat==='R') S.resin -= m.g; else S.pla -= m.g;
+  S.mat[m.mat] -= m.g;
   let fail = 0; if (h.worst<30) fail=.65; else if (h.worst<50) fail=.3; if (h.dirty) fail += .25;
+  for (const sl in p.parts){ const pt = p.parts[sl]; if (pt && PT[pt.type].fr) fail = Math.max(0, fail - PT[pt.type].fr); }
+  const cam = !!p.parts.cam;
   const dur = m.t * 3 / (1 + st.s*.5) * 1000;
-  p.print = {mid, start:Date.now(), dur, q:Math.max(1, Math.round((st.q - (h.worst<60?1:0))*2)/2), fail: Math.random()<fail, col:ri(0,PRINT_COLORS.length-1)};
+  let q = st.q - (h.worst<60?1:0) + (!FIL[m.mat].R && S.tools.dry ? .5 : 0) + (FIL[m.mat].R && S.tools.wash ? .5 : 0);
+  q = Math.max(1, Math.min(5, Math.round(q*2)/2));
+  p.print = {mid, start:Date.now(), dur, q, fail: Math.random()<fail, cam, col:ri(0,PRINT_COLORS.length-1)};
+  if (p.print.fail && cam) p.print.dur = dur*.35;
   attachPrintMesh(p); SFX.click(); save(); ui(); return true;
 }
 const m_id = x => x;
 function collect(p){
   const pr = p.print; if(!pr) return; if (Date.now()-pr.start < pr.dur) return;
-  if (pr.fail){ toast('Druck fehlgeschlagen – Spaghetti! 🍝 Drucker warten?','r'); SFX.bad(); }
+  if (pr.fail && pr.cam){ const m=MD[pr.mid]; S.mat[m.mat]=(S.mat[m.mat]||0)+Math.round(m.g/2); toast('📷 KI-Kamera hat einen Fehldruck gestoppt – halbes Material zurück. Drucker warten!','r'); SFX.bad(); }
+  else if (pr.fail){ toast('Druck fehlgeschlagen – Spaghetti! 🍝 Drucker warten?','r'); SFX.bad(); }
   else { S.prints.push({mid:pr.mid, q:pr.q}); S.stats.prints++; toast(`${MD[pr.mid].n} fertig (Qualität ${pr.q})`,'g'); SFX.ok(); addXP(4); }
   // wear
   const fp = fnParts(p).map(s=>p.parts[s[0]]).filter(Boolean);
@@ -800,7 +995,7 @@ function collect(p){
 
 // ===================================================== PC APPS
 let app = 'mail', appArg = null, appArg2 = null;
-const APPS = [['mail','✉️','Aufträge'],['shop','🛒','Shop'],['web','🌐','Modelle'],['farm','🏭','Meine Drucker'],['markt','💶','Verkaufen'],['lager','📦','Lager'],['stats','📈','Karriere']];
+const APPS = [['mail','✉️','Aufträge'],['store','💎','Store'],['shop','🛒','Shop'],['web','🌐','Modelle'],['farm','🏭','Meine Drucker'],['markt','💶','Verkaufen'],['lager','📦','Lager'],['stats','📈','Karriere']];
 function openPC(a, arg, arg2){ if(a) app=a; appArg=arg||appArg; appArg2=arg2||null; $('pc').style.display='block'; renderApp(); SFX.click(); }
 function closePC(){ $('pc').style.display='none'; ui(); }
 function renderApps(){
@@ -810,7 +1005,8 @@ function renderApps(){
 }
 function renderApp(){
   renderApps(); const v = $('appv'); let h='';
-  if (app==='mail'){
+  if (app==='store'){ h = storeHTML(); }
+  else if (app==='mail'){
     h = '<h2>✉️ Postfach</h2>';
     const act = S.jobs.filter(j=>j.acc);
     if (act.length) h += '<div class="sub" style="color:var(--mut);margin-bottom:6px">Laufende Aufträge</div><div class="cards" style="margin-bottom:12px">' + act.map(j=>jobCard(j)).join('') + '</div>';
@@ -818,30 +1014,41 @@ function renderApp(){
     h += `<p style="color:var(--mut);font-size:12px;margin-top:10px">Neue Anfragen kommen laufend rein.</p>`;
   } else if (app==='shop'){
     const tab = appArg || 'teile';
-    h = '<h2>🛒 PrintParts.de <span class="tag">Express-Lieferung</span></h2><div class="tabs">' + [['teile','Ersatzteile'],['upgrades','Upgrades'],['drucker','Drucker'],['material','Material'],['farm','Farm-Ausbau']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('') + '</div>';
+    h = '<h2>🛒 PrintParts.de <span class="tag">Express-Lieferung</span></h2><div class="tabs">' + [['teile','Ersatzteile'],['upgrades','Upgrades'],['drucker','Drucker'],['limited','⭐ Limited'],['material','Filament & Resin'],['werkzeug','Werkzeug'],['raum','Räume'],['farm','Farm-Ausbau']].map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}</button>`).join('') + '</div>';
     if (tab==='teile' || tab==='upgrades'){
       const ar = appArg2 || (S.bench && getP(S.bench) ? PR[getP(S.bench).mid].a : 'bed');
       h += '<div class="tabs">' + Object.entries(ARCHN).map(([k,n])=>`<button data-ar="${k}" class="${ar===k?'on':''}">${n}</button>`).join('') + '</div><div class="cards">';
-      const types = [...new Set(ARCH[ar].map(s=>s[1]))].filter(t=>!PT[t].f && (tab==='teile' || PT[t].u));
+      const types = [...new Set(ARCH[ar].map(s=>s[1]))].filter(t=>!PT[t].f && (tab==='teile' ? !PT[t].opt : (PT[t].u || PT[t].opt)));
       h += types.map(t=>{ const T=PT[t]; if(tab==='teile'){ const have=S.parts.filter(x=>x.type===t&&x.tier===1&&x.hp>=50).length; return `<div class="card"><h4>${esc(T.n)}</h4><div class="sub">Original-Ersatzteil · im Lager: ${have}</div><div class="row"><span class="price">${eur(T.p)}</span><span style="flex:1"></span><button class="btn acc" data-buy="${t}" data-tier="1">Kaufen</button></div></div>`; }
+        if (T.opt){ const lock = T.ul > S.lvl, have = S.parts.filter(x=>x.type===t).length; return `<div class="card ${lock?'lock':''}"><h4>${esc(T.n)} <span class="tag" style="color:var(--blu)">EXTRA</span></h4><div class="sub">${esc(T.d)} · im Lager: ${have}</div><div class="row"><span class="price">${eur(T.p)}</span><span style="flex:1"></span>${lock?`<span class="tag">ab Level ${T.ul}</span>`:`<button class="btn acc" data-buy="${t}" data-tier="1">Kaufen</button>`}</div></div>`; }
         const lock = T.ul > S.lvl; const have=S.parts.filter(x=>x.type===t&&x.tier===2).length;
         return `<div class="card ${lock?'lock':''}"><h4>${esc(T.u)} <span class="tag" style="color:#ff5fa0">PRO</span></h4><div class="sub">${[T.q?'+Qualität':'',T.s?'+Tempo':'',T.r?'+Haltbarkeit':''].filter(Boolean).join(' · ')} · ersetzt ${esc(T.n)} · im Lager: ${have}</div><div class="row"><span class="price">${eur(T.up)}</span><span style="flex:1"></span>${lock?`<span class="tag">ab Level ${T.ul}</span>`:`<button class="btn acc" data-buy="${t}" data-tier="2">Kaufen</button>`}</div></div>`; }).join('');
       h += '</div>';
     } else if (tab==='drucker'){
-      h += `<p class="sub" style="color:var(--mut);margin:0 0 8px">Eigene Drucker kommen in deine Farm (${S.printers.filter(p=>p.own).length}/${S.slots} Plätze belegt).</p><div class="cards">` + PRN.map(d=>{ const lock=d.l>S.lvl;
+      h += `<p class="sub" style="color:var(--mut);margin:0 0 8px">Eigene Drucker kommen in deine Farm (${S.printers.filter(p=>p.own).length}/${S.slots} Plätze belegt).</p><div class="cards">` + PRN.filter(d=>!d.ed).map(d=>{ const lock=d.l>S.lvl;
         return `<div class="card ${lock?'lock':''}"><div class="sub">${esc(d.b)}</div><h4>${esc(d.n)}</h4><div class="sub">${ARCHN[d.a]} · Qualität ${stars(d.q)} · Tempo ${d.s}${d.dental?' · Dental':''}</div><div class="row"><span class="price">${eur(d.p)}</span><span style="flex:1"></span>${lock?`<span class="tag">ab Level ${d.l}</span>`:`<button class="btn acc" data-bp="${d.id}">Kaufen</button>`}</div></div>`; }).join('') + '</div>';
+    } else if (tab==='limited'){
+      const per = 3*86400000, rot = Math.floor(Date.now()/per), left = per - (Date.now()%per);
+      const cur = [LTD[(rot*2)%LTD.length], LTD[(rot*2+1)%LTD.length]];
+      h += `<p class="sub" style="color:var(--mut);margin:0 0 8px">Sonder-Editionen mit besseren Werten. Nur für kurze Zeit, jede nur 1× pro Spieler. Neue Editionen in ${Math.floor(left/86400000)} T ${Math.floor(left%86400000/3600000)} Std.</p><div class="cards">` + cur.map(e=>{ const d=PR[e.id], lock=d.l>S.lvl, got=S.ltd[e.id];
+        return `<div class="card" style="border-color:var(--gold);background:linear-gradient(135deg,#${d.ac.toString(16).padStart(6,'0')}33,#1b212b 65%)"><span class="tag" style="color:var(--gold);border-color:var(--gold);align-self:flex-start">★ LIMITED</span><div class="sub">${esc(d.b)}</div><h4>${esc(d.n)}</h4><div class="sub">${ARCHN[d.a]} · Qualität ${stars(d.q)} · Tempo ${d.s}</div><div class="sub">Sammlerstück: verkauft sich später über Neupreis</div><div class="row"><span class="price">${eur(d.p)}</span><span style="flex:1"></span>${got?'<span class="tag" style="color:var(--ok)">✔ in deiner Sammlung</span>':lock?`<span class="tag">ab Level ${d.l}</span>`:`<button class="btn acc" data-bp="${d.id}">Kaufen</button>`}</div></div>`; }).join('') + '</div>';
     } else if (tab==='material'){
-      h += '<div class="cards">' + [['pla1','PLA-Filament 1 kg','Für alle FDM-Drucker',22,'pla',1000],['pla5','PLA 5er-Pack (5 kg)','Spart 15 %',94,'pla',5000],['res1','Standard-Resin 1 L','Für alle Resin-Drucker',32,'resin',1000],['res3','Resin 3 L','Spart 12 %',85,'resin',3000]]
-        .map(([k,n,s,pr])=>`<div class="card"><h4>${n}</h4><div class="sub">${s}</div><div class="row"><span class="price">${eur(pr)}</span><span style="flex:1"></span><button class="btn acc" data-mat="${k}">Kaufen</button></div></div>`).join('') + `</div><p style="color:var(--mut);font-size:12px">Bestand: ${(S.pla/1000).toFixed(2)} kg PLA · ${(S.resin/1000).toFixed(2)} L Resin</p>`;
+      h += '<div class="cards">' + Object.entries(FIL).map(([k,f])=>{ const lock=f.l>S.lvl; const big = f.R ? [3000, Math.round(f.p*2.7)] : [5000, Math.round(f.p*4.3)];
+        return `<div class="card ${lock?'lock':''}"><h4><span style="color:${f.c}">●</span> ${f.n}</h4><div class="sub">${f.R?'Resin':'Filament'}${f.enc?' · nur CoreXY':''}${f.tpu?' · Dual-Gear oder CoreXY':''}${f.hard?' · Stahldüse nötig':''} · Lager: ${f.R?((S.mat[k]||0)/1000).toFixed(2)+' L':((S.mat[k]||0)/1000).toFixed(2)+' kg'}</div><div class="row">${lock?`<span class="tag">ab Level ${f.l}</span>`:`<button class="btn acc" data-mat="${k}|1000|${f.p}">${f.R?'1 L':'1 kg'} · ${eur(f.p)}</button><button class="btn" data-mat="${k}|${big[0]}|${big[1]}">${f.R?'3 L':'5 kg'} · ${eur(big[1])}</button>`}</div></div>`; }).join('') + '</div>';
+    } else if (tab==='werkzeug'){
+      h += '<div class="cards">' + TOOLS.map(t=>{ const lock=t.l>S.lvl, got=S.tools[t.id]; return `<div class="card ${lock?'lock':''}"><h4>${t.ic} ${esc(t.n)}</h4><div class="sub">${esc(t.d)}</div><div class="row"><span class="price">${eur(t.p)}</span><span style="flex:1"></span>${got?'<span class="tag" style="color:var(--ok)">✔ gekauft</span>':lock?`<span class="tag">ab Level ${t.l}</span>`:`<button class="btn acc" data-tool="${t.id}">Kaufen</button>`}</div></div>`; }).join('') + '</div>';
+    } else if (tab==='raum'){
+      h += '<div class="cards">' + ROOMS.map((r,i)=>{ const cur=S.room===i, done=S.room>i, next=i===S.room+1, lock=r.l>S.lvl;
+        return `<div class="card ${lock&&!done&&!cur?'lock':''}" style="${cur?'border-color:var(--acc)':''}"><h4>${['🏚️','🧱','🎨','🏭'][i]} ${r.n}</h4><div class="sub">${esc(r.d)}</div><div class="row">${cur?'<span class="tag" style="color:var(--acc)">Dein Raum</span>':done?'<span class="tag">✔</span>':`<span class="price">${eur(r.p)}</span><span style="flex:1"></span>${lock?`<span class="tag">ab Level ${r.l}</span>`:next?`<button class="btn acc" data-room="${i}">Umziehen</button>`:'<span class="tag">erst vorherigen Raum</span>'}`}</div></div>`; }).join('') + '</div>';
     } else {
       const mx = maxSlots(), price = 150*S.slots;
-      h += `<div class="cards"><div class="card"><h4>Farm-Regalplatz</h4><div class="sub">Ein weiterer Stellplatz für einen eigenen Drucker. Aktuell ${S.slots}, mit deinem Level bis ${mx}.</div><div class="row"><span class="price">${eur(price)}</span><span style="flex:1"></span>${S.slots<mx?`<button class="btn acc" id="bSlot">Ausbauen</button>`:`<span class="tag">${S.slots>=6?'Maximum':'Nächster ab Level '+(2*(S.slots-1))}</span>`}</div></div></div>`;
+      h += `<div class="cards"><div class="card"><h4>Farm-Regalplatz</h4><div class="sub">Ein weiterer Stellplatz für einen eigenen Drucker. Aktuell ${S.slots}, in deinem Raum „${ROOMS[S.room].n}“ bis ${mx}.</div><div class="row"><span class="price">${eur(price)}</span><span style="flex:1"></span>${S.slots<mx?`<button class="btn acc" id="bSlot">Ausbauen</button>`:`<span class="tag">${S.room>=ROOMS.length-1?'Maximum':'Mehr Platz: größerer Raum'}</span>`}</div></div></div>`;
     }
   } else if (app==='web'){
-    const site = appArg || 'Printables', si = SITES[site];
+    const site = (appArg && SITES[appArg]) ? appArg : 'PrintVault', si = SITES[site];
     h = '<div class="tabs">' + Object.keys(SITES).map(k=>`<button data-site="${k}" class="${site===k?'on':''}">🌐 ${k}</button>`).join('') + '</div>';
     h += `<div class="site" style="background:${si.c};color:${si.t}">${site}<span style="font:500 12px Rubik;opacity:.85;margin-left:auto">kostenlose 3D-Modelle</span></div><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">`;
-    h += MOD.filter(m=>m.site===site).map(m=>`<div class="mcard" data-m="${m.id}"><div class="th" style="background:linear-gradient(135deg,${si.c}33,#0000)">${m.ic}</div><div class="in"><h4>${esc(m.n)}</h4><div class="sub">${m.cat} · ${m.mat==='R'?'Resin':'FDM'}${m.dental?' · Dental':''}</div><div class="sub">♥ ${m.likes} · ⏱ ${m.t}s · ${m.mat==='R'?m.g+' ml':m.g+' g'}</div></div></div>`).join('') + '</div>';
+    h += MOD.filter(m=>m.site===site).map(m=>`<div class="mcard" data-m="${m.id}"><div class="th" style="background:linear-gradient(135deg,${si.c}33,#0000)">${m.ic}</div><div class="in"><h4>${esc(m.n)}</h4><div class="sub">${m.cat} · <span style="color:${FIL[m.mat].c}">●</span> ${FIL[m.mat].n}</div><div class="sub">♥ ${m.likes} · ⏱ ${m.t}s · ${m.g}${unit(m)}</div></div></div>`).join('') + '</div>';
   } else if (app==='farm'){
     const own = S.printers.filter(p=>p.own);
     h = `<h2>🏭 Meine Drucker <span class="tag">${own.length}/${S.slots} Plätze</span></h2>`;
@@ -852,12 +1059,12 @@ function renderApp(){
   } else if (app==='markt'){
     h = '<h2>💶 Kleinanzeigen-Markt</h2><p style="color:var(--mut);margin:0 0 8px;font-size:13px">Verkauf Drucke und alte Teile.</p>';
     const groups = {}; for (const x of S.prints){ const k=x.mid+'|'+x.q; groups[k]=(groups[k]||0)+1; }
-    h += '<div class="cards">' + Object.entries(groups).map(([k,n])=>{ const [mid,q]=k.split('|'); const m=MD[mid]; const pr=Math.round(m.sell*(.6+.2*q)); return `<div class="card"><h4>${m.ic} ${esc(m.n)} ×${n}</h4><div class="sub">Qualität ${stars(+q)}</div><div class="row"><span class="price">${eur(pr)}/Stk.</span><span style="flex:1"></span><button class="btn acc" data-sell="${k}">1 verkaufen</button></div></div>`; }).join('');
+    h += '<div class="cards">' + Object.entries(groups).map(([k,n])=>{ const [mid,q]=k.split('|'); const m=MD[mid]; const pr=Math.round(m.sell*(.6+.2*q)*(FIL[m.mat].R&&S.tools.wash?1.25:1)); return `<div class="card"><h4>${m.ic} ${esc(m.n)} ×${n}</h4><div class="sub">Qualität ${stars(+q)}</div><div class="row"><span class="price">${eur(pr)}/Stk.</span><span style="flex:1"></span><button class="btn acc" data-sell="${k}">1 verkaufen</button></div></div>`; }).join('');
     const scrap = S.parts.filter(x=>x.hp<50);
     if (scrap.length) h += `<div class="card"><h4>♻️ Defekte Teile ×${scrap.length}</h4><div class="sub">Schrotthändler zahlt 15 % vom Neupreis</div><div class="row"><span class="price">${eur(scrap.reduce((a,x)=>a+PT[x.type].p*.15,0))}</span><span style="flex:1"></span><button class="btn" id="bScrap">Alles verkaufen</button></div></div>`;
     h += '</div>'; if (!S.prints.length && !scrap.length) h += '<p>Nichts zu verkaufen. Druck was in deiner Farm!</p>';
   } else if (app==='lager'){
-    h = '<h2>📦 Lager</h2>' + `<p style="margin:0 0 8px">🧵 ${(S.pla/1000).toFixed(2)} kg PLA · 🧪 ${(S.resin/1000).toFixed(2)} L Resin</p>`;
+    h = '<h2>📦 Lager</h2><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:10px">' + Object.keys(FIL).filter(k=>S.mat[k]).map(k=>`<div class="card"><h4><span style="color:${FIL[k].c}">●</span> ${FIL[k].n}</h4><div class="sub">${FIL[k].R?(S.mat[k]/1000).toFixed(2)+' L':(S.mat[k]/1000).toFixed(2)+' kg'}</div></div>`).join('') + '</div>' + (Object.keys(S.tools).length?'<p style="margin:0 0 8px">🧰 ' + TOOLS.filter(t=>S.tools[t.id]).map(t=>t.ic+' '+t.n).join(' · ') + '</p>':'');
     h += '<div class="cards">' + (S.parts.length ? S.parts.map(x=>`<div class="card"><h4>${esc(pname(x))} ${x.tier===2?'<span class="tag" style="color:#ff5fa0">PRO</span>':''}</h4><div class="sub" style="color:${x.hp<50?'var(--bad)':'var(--mut)'}">Zustand ${Math.round(x.hp)}%${x.dirty?' · verschmutzt':''}</div></div>`).join('') : '<p>Keine Teile im Lager.</p>') + '</div>';
     const groups = {}; for (const x of S.prints){ groups[x.mid]=(groups[x.mid]||0)+1; }
     if (S.prints.length) h += '<h2 style="margin-top:12px">🖨️ Fertige Drucke</h2><div class="cards">' + Object.entries(groups).map(([mid,n])=>`<div class="card"><h4>${MD[mid].ic} ${esc(MD[mid].n)} ×${n}</h4></div>`).join('') + '</div>';
@@ -876,7 +1083,7 @@ function jobCard(j){
   const isNew = !S.seen[j.id];
   let extra = '';
   if (j.type==='print' && j.acc){ const have = S.prints.filter(x=>x.mid===j.mid && x.q>=j.minQ).length; extra = `<div class="sub">Im Lager passend: ${Math.min(have,j.cnt)}/${j.cnt}</div>`; }
-  return `<div class="card" data-j="${j.id}" style="${j.acc?'border-color:var(--acc)':''}"><div style="display:flex;gap:6px;align-items:center"><span class="tag" style="color:${tag[1]}">${tag[0]}</span>${isNew?'<span class="tag" style="background:var(--bad);border-color:var(--bad)">NEU</span>':''}${j.acc?'<span class="tag" style="color:var(--acc)">läuft</span>':''}</div><h4>${esc(j.subj)}</h4><div class="sub">von ${esc(j.cust)}</div>${extra}<div class="row"><span class="price">${eur(j.reward)}</span><span class="sub">+${j.xp} XP</span></div></div>`;
+  return `<div class="card" data-j="${j.id}" style="${j.acc?'border-color:var(--acc)':''}"><div style="display:flex;gap:6px;align-items:center"><span class="tag" style="color:${tag[1]}">${tag[0]}</span>${isNew?'<span class="tag" style="background:var(--bad);border-color:var(--bad)">NEU</span>':''}${j.dl?`<span class="tag" style="color:var(--warn)">⏰ ${j.due?Math.max(0,Math.ceil((j.due-Date.now())/60000))+' min':j.dl+' min'}</span>`:''}${j.acc?'<span class="tag" style="color:var(--acc)">läuft</span>':''}</div><h4>${esc(j.subj)}</h4><div class="sub">von ${esc(j.cust)}</div>${extra}<div class="row"><span class="price">${eur(j.reward)}</span><span class="sub">+${j.xp} XP</span></div></div>`;
 }
 function openJob(j){
   S.seen[j.id]=1; save();
@@ -888,50 +1095,101 @@ function openJob(j){
     const have = S.prints.filter(x=>x.mid===j.mid && x.q>=j.minQ);
     acts.push({t:`🌐 Modell auf ${MD[j.mid].site}`,f:()=>{ app='web'; appArg=MD[j.mid].site; renderApp(); }});
     acts.push({t:have.length>=j.cnt?'Liefern':`Liefern (${have.length}/${j.cnt})`,c:have.length>=j.cnt?'ok':'dis',f:()=>{
+      if (j.due && Date.now() > j.due){ j.reward = Math.round(j.reward*.5); toast('⏰ Zu spät! Nur halbe Bezahlung','r'); }
       let n=j.cnt; S.prints = S.prints.filter(x=>{ if(n>0 && x.mid===j.mid && x.q>=j.minQ){n--; return false;} return true; });
-      S.jobs = S.jobs.filter(x=>x!==j); addMoney(j.reward); S.stats.jobs++; SFX.cash(); toast(`+${eur(j.reward)} von ${j.cust}`,'g'); addXP(j.xp); fillJobs(); save(); renderApp(); ui(); }});
+      S.jobs = S.jobs.filter(x=>x!==j); addMoney(j.reward); S.stats.jobs++; SFX.cash(); toast(`+${eur(j.reward)} von ${j.cust}`,'g'); addXP(j.xp); fillJobs(); save(); renderApp(); ui(); afterJob(j.reward); }});
     acts.push({t:'Stornieren',f:()=>{ S.jobs=S.jobs.filter(x=>x!==j); fillJobs(); save(); renderApp(); ui(); }});
   } else { acts.push({t:'Zur Werkbank',c:'acc',f:()=>{ closePC(); setView('bench'); }}); }
   acts.push({t:'Schließen'});
   modal(h, acts); renderApps();
 }
+const PACKS = [[0.99,1000],[1.99,2200],[2.99,3500],[3.99,5000],[4.99,6500,'Beliebt'],[5.99,8000],[8.99,13000],[10.00,16000,'Bester Wert']];
+const PREMIUM_PRICE = 3.99;
+function native(name){ try { return window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[name]; } catch(e){ return null; } }
+function rewardsLeft(){ const d = new Date().toDateString(); if (S.rewDay !== d){ S.rewDay = d; S.rewN = 0; } return Math.max(0, 5 - (S.rewN||0)); }
+function storeHTML(){
+  let h = '<h2>💎 Store</h2>';
+  h += S.premium ? '<div class="card" style="border-color:var(--ok)"><h4>⭐ Vollversion aktiv</h4><div class="sub">Keine Werbung mehr. Danke für deine Unterstützung!</div></div>'
+    : `<div class="card" style="border-color:var(--gold);background:linear-gradient(120deg,#3a1f6b,#1b212b 60%)"><div style="display:flex;gap:12px;align-items:center"><img src="dg-emblem.png" alt="" width="56" height="56" style="border-radius:14px"><div style="flex:1"><h4 style="font-size:16px">⭐ Vollversion – ohne Werbung</h4><div class="sub">Einmal kaufen, für immer werbefrei. Belohnungs-Videos bleiben freiwillig.</div></div><button class="btn acc" data-iap="premium">${euro(PREMIUM_PRICE)}</button></div></div>`;
+  h += '<h3 style="margin:14px 0 8px;font-size:15px">🪙 Coins kaufen</h3><div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">' + PACKS.map(([p,c,b],i)=>`<div class="card" style="align-items:center;text-align:center;${b?'border-color:var(--acc)':''}">${b?`<span class="tag" style="background:var(--acc);color:#1a0d04;border-color:var(--acc)">${b}</span>`:'<span style="height:19px"></span>'}<div style="font-size:${24+i*2}px;line-height:1.2">${'🪙'.repeat(1+Math.floor(i/3))}</div><h4 style="font-size:18px;font-family:'Chakra Petch'">${c.toLocaleString('de-DE')}</h4><div class="sub">Coins</div><button class="btn acc" data-iap="coins${i}" style="width:100%;margin-top:6px">${euro(p)}</button></div>`).join('') + '</div>';
+  const left = rewardsLeft();
+  h += `<h3 style="margin:14px 0 8px;font-size:15px">🎬 Gratis-Coins</h3><div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h4>Video ansehen: +150 🪙</h4><div class="sub">Noch ${left} von 5 heute</div></div><button class="btn ${left?'ok':'dis'}" data-rew="1">▶ Ansehen</button></div>`;
+  h += '<p style="margin-top:12px"><button class="btn" id="bRestore">Käufe wiederherstellen</button></p><p style="color:var(--mut);font-size:11.5px">Testmodus: Käufe und Werbung sind Platzhalter, es wird nichts bezahlt. In der App-Store-Version laufen sie über Apple.</p>';
+  return h;
+}
+function buy(id, label, price, grant){
+  const h = native('iap');
+  if (h){ window.__iapDone = ok => { if (ok){ grant(); save(); ui(); if($('pc').style.display==='block') renderApp(); } }; h.postMessage({id}); return; }
+  modal(`<h3>${esc(label)}</h3><p>Preis: <b>${euro(price)}</b></p><p style="color:var(--mut);font-size:12.5px">Testmodus: Hier wird nichts bezahlt. In der App-Store-Version läuft dieser Kauf sicher über Apple.</p>`,
+    [{t:'Abbrechen'},{t:'Test-Kauf ausführen',c:'acc',f:()=>{ grant(); SFX.cash(); save(); ui(); if($('pc').style.display==='block') renderApp(); }}]);
+}
+function showAd(kind, done){
+  const h = native('ads');
+  if (h){ window.__adDone = ok => done && done(ok); h.postMessage({kind}); return; }
+  const o = $('ad'); o.style.display = 'grid'; let n = kind==='reward' ? 5 : 4;
+  $('adT').textContent = kind==='reward' ? 'Belohnungs-Video' : 'Werbung';
+  $('adBuy').style.display = S.premium ? 'none' : 'inline-flex';
+  const c = $('adC'), x = $('adX'); x.style.display = 'none'; c.textContent = n; clearInterval(showAd.t);
+  showAd.t = setInterval(()=>{ n--; c.textContent = n>0 ? n : ''; if (n<=0){ clearInterval(showAd.t); x.style.display = 'inline-flex'; } }, 1000);
+  x.onclick = ()=>{ o.style.display = 'none'; done && done(true); };
+  $('adBuy').onclick = ()=>{ clearInterval(showAd.t); o.style.display='none'; openPC('store'); };
+}
+function maybeInter(){ if (S.premium) return; if ((S.jobsSinceAd||0) >= 2){ S.jobsSinceAd = 0; save(); showAd('inter'); } }
+function afterJob(reward){
+  S.jobsSinceAd = (S.jobsSinceAd||0) + 1; save();
+  modal(`<div style="text-align:center"><div style="font-size:40px">✅</div><h3>Auftrag erledigt!</h3><p>Du hast <b style="color:var(--gold)">${eur(reward)}</b> verdient.</p><p>Kurzes Video ansehen und Belohnung <b>verdoppeln</b>?</p></div>`,
+    [{t:'Nein danke',f:()=>maybeInter()},{t:'▶ Verdoppeln',c:'acc',f:()=>showAd('reward', ok=>{ if (ok){ addMoney(reward); SFX.cash(); toast(`+${eur(reward)} Bonus!`,'g'); S.jobsSinceAd = 0; save(); ui(); } })}]);
+}
 function bindApp(v){
+  v.querySelectorAll('[data-iap]').forEach(b=>b.onclick=()=>{ SFX.click(); const id = b.dataset.iap;
+    if (id==='premium') return buy('dg.printshop.premium','Vollversion ohne Werbung',PREMIUM_PRICE,()=>{ S.premium = true; toast('⭐ Vollversion aktiv – keine Werbung mehr!','g'); });
+    const i = +id.slice(5), [p,c] = PACKS[i];
+    buy('dg.printshop.coins'+i, c.toLocaleString('de-DE')+' Coins', p, ()=>{ addMoney(c); S.stats.earned -= c; toast(`+${eur(c)}`,'g'); }); });
+  v.querySelectorAll('[data-rew]').forEach(b=>b.onclick=()=>{ if (!rewardsLeft()) return; showAd('reward', ok=>{ if (ok){ S.rewN = (S.rewN||0)+1; addMoney(150); SFX.cash(); toast('+150 🪙','g'); save(); ui(); renderApp(); } }); });
+  const rb = v.querySelector('#bRestore'); if (rb) rb.onclick = ()=>{ const h = native('iap'); if (h) h.postMessage({restore:true}); else toast('Testmodus: In der App-Store-Version werden Käufe hier wiederhergestellt'); };
   v.querySelectorAll('[data-j]').forEach(c=>c.onclick=()=>{ SFX.click(); openJob(S.jobs.find(j=>j.id==c.dataset.j)); });
   v.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ SFX.click(); appArg=b.dataset.t; appArg2=null; renderApp(); });
   v.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{ SFX.click(); appArg2=b.dataset.ar; renderApp(); });
   v.querySelectorAll('[data-site]').forEach(b=>b.onclick=()=>{ SFX.click(); appArg=b.dataset.site; renderApp(); });
   v.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{ const t=b.dataset.buy, tier=+b.dataset.tier; const pr = tier===2?PT[t].up:PT[t].p;
-    if (S.money<pr){ SFX.bad(); toast('Nicht genug Geld','r'); return; } addMoney(-pr); S.parts.push(newPart(t,tier,100)); SFX.cash(); toast(`${tier===2?PT[t].u:PT[t].n} gekauft – liegt im Lager`,'g'); save(); renderApp(); ui(); });
-  v.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{ const d=PR[b.dataset.bp]; if (S.money<d.p){ SFX.bad(); toast('Nicht genug Geld','r'); return; }
+    if (S.money<pr){ SFX.bad(); toast('Nicht genug Coins','r'); return; } addMoney(-pr); S.parts.push(newPart(t,tier,100)); SFX.cash(); toast(`${tier===2?PT[t].u:PT[t].n} gekauft – liegt im Lager`,'g'); save(); renderApp(); ui(); });
+  v.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{ const d=PR[b.dataset.bp]; if (S.money<d.p){ SFX.bad(); toast('Nicht genug Coins','r'); return; }
     const fs = freeSlot(); if (fs<0){ SFX.bad(); toast('Kein Farm-Platz frei – im Tab Farm-Ausbau erweitern','r'); return; }
-    addMoney(-d.p); const p = newPrinter(d.id,true); for(const s in p.parts) p.parts[s].hp=100; p.farm=fs; S.printers.push(p); placeObj(p); SFX.cash(); toast(`${d.b} ${d.n} steht in deiner Farm!`,'g'); save(); renderApp(); ui(); });
-  v.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{ const o={pla1:[22,'pla',1000],pla5:[94,'pla',5000],res1:[32,'resin',1000],res3:[85,'resin',3000]}[b.dataset.mat];
-    if (S.money<o[0]){ SFX.bad(); toast('Nicht genug Geld','r'); return; } addMoney(-o[0]); S[o[1]]+=o[2]; SFX.cash(); toast('Material eingelagert','g'); save(); renderApp(); ui(); });
-  const bs = v.querySelector('#bSlot'); if (bs) bs.onclick=()=>{ const pr=150*S.slots; if(S.money<pr){SFX.bad();toast('Nicht genug Geld','r');return;} addMoney(-pr); S.slots++; SFX.cash(); toast('Neuer Farm-Platz!','g'); save(); renderApp(); ui(); };
+    if (d.ed){ if (S.ltd[d.id]) return; S.ltd[d.id]=1; }
+    addMoney(-d.p); const p = newPrinter(d.id,true); for(const s in p.parts) if (p.parts[s]) p.parts[s].hp=100; p.farm=fs; S.printers.push(p); placeObj(p); SFX.cash(); toast(`${d.b} ${d.n} steht in deiner Farm!`,'g'); save(); renderApp(); ui(); });
+  v.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{ const [k,amt,pr] = b.dataset.mat.split('|');
+    if (S.money < +pr){ SFX.bad(); toast('Nicht genug Coins','r'); return; } addMoney(-pr); S.mat[k] = (S.mat[k]||0) + +amt; SFX.cash(); toast(`${FIL[k].n} eingelagert`,'g'); save(); renderApp(); ui(); });
+  v.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{ const t = TOOLS.find(x=>x.id===b.dataset.tool); if (S.money<t.p){ SFX.bad(); toast('Nicht genug Coins','r'); return; } addMoney(-t.p); S.tools[t.id]=1; SFX.cash(); toast(`${t.ic} ${t.n} gekauft!`,'g'); save(); renderApp(); ui(); });
+  v.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.room, r=ROOMS[i]; if (S.money<r.p){ SFX.bad(); toast('Nicht genug Coins','r'); return; } addMoney(-r.p); S.room=i; applyRoom(); SFX.lvl(); save(); renderApp(); ui();
+    modal(`<h3>🎉 Willkommen in deinem neuen Raum: ${r.n}!</h3><p>${esc(r.d)}</p><p>Im Shop unter <b>Farm-Ausbau</b> kannst du jetzt bis zu ${r.slots} Regalplätze freischalten.</p>`,[{t:'Ansehen',c:'acc',f:()=>{ closePC(); setView('farm'); }}]); });
+  const bs = v.querySelector('#bSlot'); if (bs) bs.onclick=()=>{ const pr=150*S.slots; if(S.money<pr){SFX.bad();toast('Nicht genug Coins','r');return;} addMoney(-pr); S.slots++; SFX.cash(); toast('Neuer Farm-Platz!','g'); save(); renderApp(); ui(); };
   v.querySelectorAll('[data-m]').forEach(c=>c.onclick=()=>{ SFX.click(); modelDetail(MD[c.dataset.m]); });
   v.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{ SFX.click(); app='web'; renderApp(); toast('Wähl ein Modell aus'); });
   v.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{ collect(getP(+b.dataset.col)); renderApp(); });
   v.querySelectorAll('[data-wb]').forEach(b=>b.onclick=()=>{ const p=getP(+b.dataset.wb); closePC(); toBench(p); });
-  v.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{ const [mid,q]=b.dataset.sell.split('|'); const i=S.prints.findIndex(x=>x.mid===mid&&x.q==q); if(i<0) return; S.prints.splice(i,1); const pr=Math.round(MD[mid].sell*(.6+.2*q)); addMoney(pr); addXP(2); SFX.cash(); toast(`+${eur(pr)}`,'g'); save(); renderApp(); ui(); });
+  v.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{ const [mid,q]=b.dataset.sell.split('|'); const i=S.prints.findIndex(x=>x.mid===mid&&x.q==q); if(i<0) return; S.prints.splice(i,1); const pr=Math.round(MD[mid].sell*(.6+.2*q)*(FIL[MD[mid].mat].R&&S.tools.wash?1.25:1)); addMoney(pr); addXP(2); SFX.cash(); toast(`+${eur(pr)}`,'g'); save(); renderApp(); ui(); });
   const sc = v.querySelector('#bScrap'); if (sc) sc.onclick=()=>{ const s=S.parts.filter(x=>x.hp<50); const pr=Math.round(s.reduce((a,x)=>a+PT[x.type].p*.15,0)); S.parts=S.parts.filter(x=>x.hp>=50); addMoney(pr); SFX.cash(); toast(`+${eur(pr)} Schrott`,'g'); save(); renderApp(); ui(); };
   const rs = v.querySelector('#bReset'); if (rs) rs.onclick=()=>modal('<h3>Spielstand löschen?</h3><p>Alles geht verloren.</p>',[{t:'Abbrechen'},{t:'Löschen',c:'acc',f:()=>{ try{localStorage.removeItem(SAVE)}catch(e){} location.reload(); }}]);
 }
 function modelDetail(m){
   const idle = S.printers.filter(p=>p.own && !p.print && S.bench!==p.uid && p.farm!=null);
-  const ok = idle.filter(p=> (PR[p.mid].a==='resin')===(m.mat==='R') && (!m.dental||PR[p.mid].dental));
-  let h = `<div style="display:flex;gap:12px;align-items:center"><div style="font-size:48px">${m.ic}</div><div><h3>${esc(m.n)}</h3><div class="sub" style="color:var(--mut)">${m.site} · ${m.cat} · ${m.mat==='R'?'Resin':'FDM'} · ♥ ${m.likes}</div></div></div>
-  <p>Druckzeit ca. ${m.t}s (Basis) · Material ${m.g}${m.mat==='R'?' ml':' g'} · empfohlene Qualität ${m.q}+ · Verkaufswert ${eur(m.sell)}${m.dental?' · <b>nur Form 3B</b>':''}</p>`;
-  h += ok.length ? '<div style="display:flex;flex-direction:column;gap:6px">' + ok.map(p=>{ const st=stats(p), hh=health(p); const dur=Math.round(m.t*3/(1+st.s*.5)); return `<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h4>${esc(PR[p.mid].b+' '+PR[p.mid].n)}</h4><div class="sub">Qualität ${stars(st.q)} · ~${dur}s${hh.worst<50||hh.dirty?' · <span style="color:var(--bad)">Wartung nötig!</span>':''}</div></div><button class="btn acc" data-go="${p.uid}">Drucken</button></div>`; }).join('') + '</div>'
-    : `<p style="color:var(--bad)">Kein freier passender Drucker (${m.mat==='R'?'Resin':'FDM'}${m.dental?', Dental':''}). ${S.printers.some(p=>p.own)?'Warte, bis einer fertig ist, oder kauf einen dazu.':'Kauf dir im Shop einen Drucker.'}</p>`;
+  const f = FIL[m.mat], have = S.mat[m.mat]||0;
+  let h = `<div style="display:flex;gap:12px;align-items:center"><div style="font-size:48px">${m.ic}</div><div><h3>${esc(m.n)}</h3><div class="sub" style="color:var(--mut)">${m.site} · ${m.cat} · ♥ ${m.likes}</div></div></div>
+  <p>Material: <b style="color:${f.c}">${f.n}</b> · ${m.g}${unit(m)} (Lager: ${have}${unit(m)}) · Basis ${m.t}s · empfohlene Qualität ${m.q}+ · Wert ${eur(m.sell)}</p>`;
+  if (have < m.g) h += `<p style="color:var(--bad)">Zu wenig ${f.n} auf Lager. <button class="btn" id="mBuyMat" style="min-height:32px">🛒 Kaufen</button></p>`;
+  const rows = idle.filter(p=>{ const d=PR[p.mid]; return (d.a==='resin')===!!f.R; });
+  h += rows.length ? '<div style="display:flex;flex-direction:column;gap:6px">' + rows.map(p=>{ const st=stats(p), hh=health(p), iss=matIssue(p,m); const dur=Math.round(m.t*3/(1+st.s*.5)); return `<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><h4>${esc(PR[p.mid].b+' '+PR[p.mid].n)}</h4><div class="sub">Qualität ${stars(st.q)} · ~${dur}s${hh.worst<50||hh.dirty?' · <span style="color:var(--bad)">Wartung nötig!</span>':''}${iss?`<br><span style="color:var(--warn)">${esc(iss)}</span>`:''}</div></div><button class="btn ${iss?'dis':'acc'}" data-go="${p.uid}">Drucken</button></div>`; }).join('') + '</div>'
+    : `<p style="color:var(--bad)">Kein freier ${f.R?'Resin':'FDM'}-Drucker. ${S.printers.some(p=>p.own)?'Warte, bis einer fertig ist, oder kauf einen dazu.':'Kauf dir im Shop einen Drucker.'}</p>`;
   modal(h, [{t:'Schließen'}]);
   $('mbox').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ const p=getP(+b.dataset.go); if (startPrint(p, m.id)){ closeModal(); toast(`${m.n} wird gedruckt 🖨️`,'g'); } });
+  const mb = $('mBuyMat'); if (mb) mb.onclick = ()=>{ closeModal(); openPC('shop','material'); };
 }
 
 // ===================================================== MAIN UI
 function ui(){
   $('money').textContent = eur(S.money);
   $('lvl').querySelector('.n').textContent = S.lvl; $('lvl').querySelector('i').style.width = (S.xp/xpNeed(S.lvl)*100)+'%';
-  $('mat').textContent = `🧵 ${(S.pla/1000).toFixed(1)} kg · 🧪 ${(S.resin/1000).toFixed(1)} L`;
+  { let fd=0, rs=0; for (const k in S.mat){ if (FIL[k] && FIL[k].R) rs+=S.mat[k]; else fd+=S.mat[k]; } $('mat').textContent = `🧵 ${(fd/1000).toFixed(1)} kg · 🧪 ${(rs/1000).toFixed(1)} L`; }
   const bp = S.bench && getP(S.bench);
   const showBench = view==='bench';
   $('side').style.display = showBench ? 'flex' : 'none';
@@ -941,10 +1199,10 @@ function ui(){
   if (bp){
     const d = PR[bp.mid], job = S.jobs.find(j=>j.id===S.active);
     $('sideT').textContent = `${d.b} ${d.n}`;
-    $('sideS').innerHTML = bp.own ? 'Dein eigener Drucker · Wartung/Upgrade' : `${esc(job?job.subj:'')} · <b style="color:var(--ok)">${job?eur(job.reward):''}</b>${job&&job.type==='upgrade'?`<br>Ziel: <b style="color:#ff5fa0">${esc(PT[job.up].u)}</b> einbauen`:''}`;
-    $('sideB').innerHTML = ARCH[d.a].map(([slot,type])=>{ const pt=bp.parts[slot]; const f=PT[type].f;
-      if(!pt) return `<div class="prow gone" data-s="${slot}"><span>${esc(PT[type].n)}</span><span style="color:var(--bad)">fehlt</span></div>`;
-      const hp = bp.diag||f ? pt.hp : null; const col = hp==null?'#556':hp<50?'var(--bad)':hp<75?'var(--warn)':'var(--ok)';
+    $('sideS').innerHTML = bp.own ? 'Dein eigener Drucker · Wartung/Upgrade' : `${esc(job?job.subj:'')} · <b style="color:var(--gold)">${job?eur(job.reward):''}</b>${job&&job.type==='upgrade'?`<br>Ziel: <b style="color:#ff5fa0">${esc(PT[job.up].u)}${job.up2?' + '+esc(PT[job.up2].u):''}</b> einbauen`:''}${job&&job.due?'<br><span id="dueT" style="color:var(--warn)"></span>':''}`;
+    $('sideB').innerHTML = ARCH[d.a].map(([slot,type,,,opt])=>{ const pt=bp.parts[slot]; const f=PT[type].f;
+      if(!pt) return `<div class="prow gone" data-s="${slot}"><span>${esc(PT[type].n)}</span><span style="color:${opt?'var(--mut)':'var(--bad)'}">${opt?'optional':'fehlt'}</span></div>`;
+      const hp = (bp.diag && !hid(pt))||f ? pt.hp : null; const col = hp==null?'#556':hp<50?'var(--bad)':hp<75?'var(--warn)':'var(--ok)';
       return `<div class="prow" data-s="${slot}"><span>${esc(pname(pt))}${pt.tier===2?' <span style="color:#ff5fa0;font-weight:700">PRO</span>':''}</span><span style="color:${col}">${f?'🔩':hp==null?'?':Math.round(hp)+'%'}${bp.diag&&pt.dirty?' 🟤':''}</span>${f?'':`<span class="hp"><i style="width:${hp==null?100:hp}%;background:${col}"></i></span>`}</div>`; }).join('')
       + `<p style="color:var(--mut);font-size:11.5px;margin:8px 4px 0">${bp.tested?'✅ Testdruck bestanden':'Testdruck noch offen'}</p>`;
     $('sideB').querySelectorAll('[data-s]').forEach(r=>r.onclick=()=>{ HL.p=bp.uid; HL.slot=r.dataset.s; refreshTints(bp); setTimeout(()=>{HL.slot=null; refreshTints(bp);},1200); });
@@ -963,10 +1221,10 @@ function ui(){
     if (!p || !p.own || p.farm==null){ const own=S.printers.filter(x=>x.own); $('farmp').innerHTML = `<h3 style="font-size:15px">🏭 Druckfarm</h3><p style="color:var(--mut);font-size:12.5px;margin:4px 0 8px">Tippe einen Drucker im Regal an. ${own.length}/${S.slots} Plätze belegt.</p><button class="btn acc" style="width:100%" id="fShop">🛒 Drucker kaufen</button><button class="btn" style="width:100%;margin-top:6px" id="fWeb">🌐 Modelle suchen</button>`;
       $('fShop').onclick=()=>openPC('shop','drucker'); $('fWeb').onclick=()=>openPC('web'); }
     else { const d=PR[p.mid], st=stats(p), hh=health(p), pr=p.print; const k = pr?Math.min(1,(Date.now()-pr.start)/pr.dur):0;
-      $('farmp').innerHTML = `<div class="sub" style="color:var(--mut);font-size:12px">${esc(d.b)}</div><h3 style="font-size:16px">${esc(d.n)}</h3><div style="font-size:12.5px;margin:4px 0">Qualität ${stars(st.q)} · Tempo ${st.s.toFixed(1)}<br><span style="color:${hh.worst<50||hh.dirty?'var(--bad)':'var(--mut)'}">Zustand ${Math.round(hh.worst)}%${hh.dirty?' · verschmutzt':''}</span></div>`
+      $('farmp').innerHTML = `<div class="sub" style="color:var(--mut);font-size:12px">${esc(d.b)}${d.ed?' · <b style="color:var(--gold)">★ LIMITED</b>':''}</div><h3 style="font-size:16px">${esc(d.n)}</h3><div style="font-size:12.5px;margin:4px 0">Qualität ${stars(st.q)} · Tempo ${st.s.toFixed(1)}<br><span style="color:${hh.worst<50||hh.dirty?'var(--bad)':'var(--mut)'}">Zustand ${Math.round(hh.worst)}%${hh.dirty?' · verschmutzt':''}</span></div>`
         + (pr ? `<div style="font-size:13px;margin:6px 0">${MD[pr.mid].ic} ${esc(MD[pr.mid].n)}</div><div style="height:8px;background:#fff1;border-radius:9px;overflow:hidden"><i id="fprog" style="display:block;height:100%;width:${k*100}%;background:var(--acc)"></i></div>` : '<p style="font-size:13px;margin:6px 0">Bereit zum Drucken</p>')
-        + `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${pr&&k>=1?'<button class="btn ok" id="fCol" style="flex:1">Abholen</button>':''}${!pr?'<button class="btn acc" id="fPr" style="flex:1">🌐 Drucken</button><button class="btn" id="fWb">🔧 Werkbank</button>':''}<button class="btn" id="fX">✖</button></div>`;
-      const b1=$('fCol'); if(b1) b1.onclick=()=>collect(p); const b2=$('fPr'); if(b2) b2.onclick=()=>openPC('web'); const b3=$('fWb'); if(b3) b3.onclick=()=>toBench(p); $('fX').onclick=()=>{selFarm=null;ui();};
+        + `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${pr&&k>=1?'<button class="btn ok" id="fCol" style="flex:1">Abholen</button>':''}${!pr?'<button class="btn acc" id="fPr" style="flex:1">🌐 Drucken</button><button class="btn" id="fWb">🔧</button><button class="btn" id="fSell">💰</button>':''}<button class="btn" id="fX">✖</button></div>`;
+      const b1=$('fCol'); if(b1) b1.onclick=()=>collect(p); const b2=$('fPr'); if(b2) b2.onclick=()=>openPC('web'); const b3=$('fWb'); if(b3) b3.onclick=()=>toBench(p); const b4=$('fSell'); if(b4) b4.onclick=()=>sellPrinter(p); $('fX').onclick=()=>{selFarm=null;ui();};
     }
   }
   hint();
@@ -982,13 +1240,14 @@ function hint(){
     else t='🖥️ Öffne den PC und nimm einen Auftrag aus dem Postfach an.';
   } else {
     const h = health(bp); const job = S.jobs.find(j=>j.id===S.active);
-    const brokenIn = fnParts(bp).some(s=>bp.parts[s[0]]&&bp.parts[s[0]].hp<50);
-    const es = emptySlots(bp);
+    const brokenIn = fnParts(bp).some(s=>bp.parts[s[0]]&&!hid(bp.parts[s[0]])&&bp.parts[s[0]].hp<50);
+    const es = reqEmpty(bp);
     if (!bp.diag) t='📟 Starte die Diagnose, um kaputte Teile zu finden.';
     else if (brokenIn) t='🪛 Defekte Teile (rot) ausbauen. Abdeckungen zuerst!';
     else if (es.some(s=>!PT[s[1]].f && !S.parts.some(x=>x.type===s[1]))) t='🛒 Ersatzteil fehlt – im PC-Shop bestellen.';
     else if (es.length) t='🔩 Tippe auf Einbauen und setz die Teile ein.';
-    else if (job && job.type==='upgrade' && !(bp.parts[job.up].tier===2)) t=`⬆️ Upgrade: ${PT[job.up].n} ausbauen, „${PT[job.up].u}“ kaufen und einbauen.`;
+    else if (job && job.type==='upgrade' && !(bp.parts[job.up] && bp.parts[job.up].tier===2)) t=`⬆️ Upgrade: ${PT[job.up].n} ausbauen, „${PT[job.up].u}“ kaufen und einbauen.`;
+    else if (job && job.type==='upgrade' && job.up2 && !(bp.parts[job.up2] && bp.parts[job.up2].tier===2)) t=`⬆️ Upgrade 2: „${PT[job.up2].u}“ einbauen.`;
     else if (h.dirty) t='🧽 Verschmutzte Teile (braun) mit Reinigen säubern.';
     else if (!bp.tested) t='🖨️ Alles drin? Starte einen Testdruck!';
     else t = bp.own ? '🏭 Fertig – stell ihn zurück in die Farm.' : '💰 Testdruck ok – gib den Drucker ab und kassiere!';
@@ -1014,20 +1273,26 @@ function loop(now){
   }
   rgb.material.color.setHSL((now/4000)%1,.9,.55);
   jobTimer += dt; if (jobTimer>35){ jobTimer=0; if (S.jobs.filter(j=>!j.acc).length<5){ S.jobs.push(genJob()); toast('✉️ Neue Anfrage im Postfach'); save(); if($('pc').style.display==='block'&&app==='mail') renderApp(); ui(); } }
-  uiTimer += dt; if (uiTimer>1){ uiTimer=0; if(view==='farm'){ const f=$('fprog'); const p=selFarm&&getP(selFarm); if(f&&p&&p.print){ const k=Math.min(1,(Date.now()-p.print.start)/p.print.dur); f.style.width=k*100+'%'; if(k>=1) ui(); } } hint(); if($('pc').style.display==='block'&&app==='farm') renderApp(); }
+  uiTimer += dt; if (uiTimer>1){ uiTimer=0; { const dT=$('dueT'), jb=S.jobs.find(j=>j.id===S.active); if (dT && jb && jb.due){ const ms=jb.due-Date.now(); dT.textContent = ms>0 ? `⏰ noch ${Math.floor(ms/60000)}:${String(Math.floor(ms%60000/1000)).padStart(2,'0')}` : '⏰ Zeit abgelaufen – halbe Bezahlung'; } } if(view==='farm'){ const f=$('fprog'); const p=selFarm&&getP(selFarm); if(f&&p&&p.print){ const k=Math.min(1,(Date.now()-p.print.start)/p.print.dur); f.style.width=k*100+'%'; if(k>=1) ui(); } } hint(); if($('pc').style.display==='block'&&app==='farm') renderApp(); }
   R.render(scene, cam);
 }
 
 // ===================================================== START
 function startGame(newGame){
   S = (!newGame && load()) || fresh();
-  if (!S.printers.length){ const p = newPrinter('ender3', true); for(const s in p.parts) p.parts[s].hp = 100; p.farm = 0; S.printers.push(p); }
+  if (!S.mat){ S.mat = {pla: S.pla!=null ? S.pla : 1000}; if (S.resin) S.mat.rstd = S.resin; } delete S.pla; delete S.resin;
+  S.tools = S.tools || {}; S.room = S.room || 0; S.ltd = S.ltd || {};
+  while (ROOMS[S.room].slots < S.slots && S.room < ROOMS.length-1) S.room++;
+  for (const p of S.printers){ if (!PR[p.mid]) p.mid = 'ender3'; for (const [slot,type,,,opt] of ARCH[PR[p.mid].a]) if (!(slot in p.parts)) p.parts[slot] = opt ? null : newPart(type,1,95); }
+  S.prints = S.prints.filter(x=>MD[x.mid]); S.jobs = S.jobs.filter(j=>j.type!=='print' || MD[j.mid]);
+  applyRoom();
+  if (!S.printers.length){ const p = newPrinter('ender3', true); for(const s in p.parts) if (p.parts[s]) p.parts[s].hp = 100; p.farm = 0; S.printers.push(p); }
   fillJobs();
   for (const p of S.printers) if (p.own && p.farm!=null || S.bench===p.uid) placeObj(p);
   $('title').style.display='none'; setView('bench'); ui(); save();
-  if (!S.seen.intro){ S.seen.intro=1; modal(`<h3>Willkommen in deiner Werkstatt! 🔧</h3><p>Kunden schicken dir kaputte 3D-Drucker. <b>Diagnose</b> zeigt, was kaputt ist. Dann <b>ausbauen</b>, im PC-Shop <b>Ersatzteile kaufen</b>, <b>einbauen</b>, <b>Testdruck</b> und kassieren.</p><p>In deiner <b>Druckfarm</b> steht schon ein Creality Ender-3. Hol dir Vorlagen von Printables, Thingiverse oder MakerWorld und erledige Druckaufträge.</p><p style="color:var(--mut);font-size:12px">Ziehen = drehen · zwei Finger = zoomen · tippen = auswählen</p>`,[{t:"Los geht's",c:'acc'}]); }
+  if (!S.seen.intro){ S.seen.intro=1; modal(`<h3>Willkommen in deiner Werkstatt! 🔧</h3><p>Kunden schicken dir kaputte 3D-Drucker. <b>Diagnose</b> zeigt, was kaputt ist. Dann <b>ausbauen</b>, im PC-Shop <b>Ersatzteile kaufen</b>, <b>einbauen</b>, <b>Testdruck</b> und kassieren.</p><p>In deiner <b>Druckfarm</b> steht schon ein Vortex3D Nova S1. Hol dir Vorlagen von PrintVault, ModelVerse oder MakerLand und erledige Druckaufträge. Im <b>💎 Store</b> gibt es Coins und die werbefreie Vollversion.</p><p style="color:var(--mut);font-size:12px">Ziehen = drehen · zwei Finger = zoomen · tippen = auswählen</p>`,[{t:"Los geht's",c:'acc'}]); }
 }
-window.G = {get S(){return S}, _clear:()=>{const p=getP(S.bench); if(!p)return; dropObj(p); S.printers=S.printers.filter(x=>x!==p); S.bench=null; S.active=null;}, setView, openPC, acceptJob, diagnose, testPrint, deliver, removePart:(s)=>removePart(getP(S.bench),s), installAll:()=>{const p=getP(S.bench); for(const [slot,type] of emptySlots(p)){ let pt=PT[type].f?(p['_'+slot]||newPart(type)):S.parts.find(x=>x.type===type&&x.hp>=50); if(!pt){pt=newPart(type);S.parts.push(pt);} if(PT[type].f) delete p['_'+slot]; installPart(p,slot,pt);} }, collect, startPrint, set mode(m){mode=m;ui();}, get busy(){return busy}, partTap, ui};
+window.G = {get S(){return S}, _clear:()=>{const p=getP(S.bench); if(!p)return; dropObj(p); S.printers=S.printers.filter(x=>x!==p); S.bench=null; S.active=null;}, setView, openPC, acceptJob, diagnose, testPrint, deliver, removePart:(s)=>removePart(getP(S.bench),s), installAll:()=>{const p=getP(S.bench); for(const [slot,type,,,opt] of emptySlots(p)){ if(opt) continue; let pt=PT[type].f?(p['_'+slot]||newPart(type)):S.parts.find(x=>x.type===type&&x.hp>=50); if(!pt){pt=newPart(type);S.parts.push(pt);} if(PT[type].f) delete p['_'+slot]; installPart(p,slot,pt);} }, collect, startPrint, set mode(m){mode=m;ui();}, get busy(){return busy}, partTap, ui};
 const fsEl = document.documentElement;
 const fsOK = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen) && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -1050,6 +1315,8 @@ $('bNew').onclick = ()=>{ audioInit(); goFS(); startGame(true); };
 $('bRot').onclick = ()=>$('rot').classList.add('skip');
 if (load()) { $('bStart').textContent='▶ Weiterspielen'; $('bNew').style.display='inline-flex'; }
 $('load').style.display='none';
+{ const sp = $('splash'); const hide = ()=>{ sp.style.opacity = 0; setTimeout(()=>sp.remove(), 520); }; setTimeout(hide, 1900); sp.onclick = hide; }
+$('bCoins').onclick = ()=>{ audioInit(); if (S) openPC('store'); };
 requestAnimationFrame(loop);
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(e){} }
 if (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('bFS').style.display='none';
