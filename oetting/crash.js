@@ -1,6 +1,6 @@
 // Unfälle: Stöße mit Masse und Drehung, verformbares Blech, Überschlag, Rauch, Feuer, Explosion
 export function baueCrash(X){
-const {T,S,cam,ich,autos,leute,ton,meld,welt,zu,was,stufe,MA,X0,X1,Z0,Z1,kiStart,raus,kn,schoen}=X;
+const {T,S,cam,ich,autos,leute,ton,meld,welt,zu,was,stufe,MA,X0,X1,Z0,Z1,kiStart,kn,schoen}=X;
 const {sin,cos,abs,min,max,hypot,atan2,PI,sign,exp,sqrt,random:rnd}=Math,klemm=(v,a,b)=>max(a,min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const MASSE={hatch:1150,sport:1400,limo:1600,kombi:1650,suv:2150,van:2500},KIPP={hatch:1.05,sport:.75,limo:.95,kombi:.95,suv:1.25,van:1.3};
 const masse=a=>(MASSE[a.typ]||260)*(a.einsatz=='rtw'?1.35:1),traeg=a=>masse(a)/3*(a.t.l**2+a.t.w**2);
@@ -81,7 +81,7 @@ const BU=[];function explosion(a){a.brennt=0;a.wrack=true;a.sd=100;const l=nahe(
 function schuss(a,p,d,s){if(a.wrack)return;const l=hypot(d.x,d.z)||1;a.ruh0??={x:a.x,z:a.z,h:a.h};beule(a,p.x,p.z,d.x/l,d.z/l,.05,p.y-(a.b||0),.24);a.sd=min(100,(a.sd||0)+s*.14);if(!a.gl&&p.y>1&&rnd()<.6){a.gl=true;setz(a.blech.glass,risse);ton.glas(.5*nahe(a))}if(a.sd>=90&&!a.brennt){a.brennt=3+rnd()*3;a.warIch=true}}
 // ---------- Neu machen, wenn niemand hinschaut
 function neu(a){if(a.blech)for(const k in a.blech){const m=a.blech[k];m.geometry.dispose();m.geometry=a.t.k[k];setz(m,m.userData.mat0)}a.blech=null;a.raeder.forEach(r=>{r.m.material=MA.teil;r.ab=false;r.h.visible=true});Object.assign(a,{sd:0,gl:false,li:false,zug:0,haengt:null,brennt:0,wrack:false,dach:false,kp:0,kv:0,kix:null,y1:0,yv:0,nk:0,nv:0,om:0,schleu:0,vx:0,vz:0,v:0,rest:0,warIch:false,hx:0,hy:0,roll:0,nick:0})}
-let auf=0;function aufraeumen(){for(const a of autos){if(a==ich.auto||a.ein||!a.ruh0||a.einsatz)continue;if(hypot(a.x-ich.x,a.z-ich.z)<105||hypot(a.ruh0.x-ich.x,a.ruh0.z-ich.z)<70)continue;neu(a);const r=a.ruh0;a.ruh0=null;if(a.fuhr&&!a.ki){const o=raus.filter(i=>hypot(kn[i].x-ich.x,kn[i].z-ich.z)>95),i=o[rnd()*o.length|0];if(i!=null){kiStart(a,i,kn[i].n[0],2);continue}}if(!a.ki){a.x=r.x;a.z=r.z;a.h=r.h}}}
+let auf=0;function aufraeumen(){for(const a of autos){if(a==ich.auto||a.ein||!a.ruh0||a.einsatz)continue;if(hypot(a.x-ich.x,a.z-ich.z)<105||hypot(a.ruh0.x-ich.x,a.ruh0.z-ich.z)<70)continue;neu(a);const r=a.ruh0;a.ruh0=null;if(a.fuhr&&!a.ki){if(X.neuerPlatz(a))continue}if(!a.ki){a.x=r.x;a.z=r.z;a.h=r.h}}}
 // ---------- Ablauf
 function takt(dt){const L=autos,n=L.length;for(const a of L)if(a.ki)a.fuhr=true;
  for(let i=0;i<n;i++){const a=L[i],fa=aktiv(a);if(!fa)continue;wand(a,dt);for(let j=0;j<n;j++){if(i==j)continue;const b=L[j];if(j<i&&aktiv(b))continue;const x=a.x-b.x,z=a.z-b.z,r=a.t.l+b.t.l+.6;if(x*x+z*z>r*r)continue;if((a.y1||0)>1.2||(b.y1||0)>1.2)continue;const k=kontakt(a,b);if(!k)continue;const ma=masse(a),mb=masse(b),fb=mb/(ma+mb);const sch=(o,q)=>{const x=o.x+k.n[0]*q,z=o.z+k.n[1]*q;if(!fest(x,z)){o.x=x;o.z=z}};sch(a,k.t*fb*.9);sch(b,-k.t*(1-fb)*.9);if(b.ki||b.ein){b.err&&(b.err=[b.err[0]-k.n[0]*k.t*(1-fb)*.9,b.err[1]-k.n[1]*k.t*(1-fb)*.9])}stoss(a,b,k.x,k.z,...k.n)}
