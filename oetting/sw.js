@@ -1,5 +1,5 @@
 // Ötting Open World: eigener Offline-Speicher, getrennt vom Print Shop. Seite und Code zuerst aus dem Netz, Modelle zuerst aus dem Speicher.
-const C='oetting-v1';
+const C='oetting-v2';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('oetting-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);

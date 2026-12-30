@@ -1,10 +1,12 @@
 // Baut Altötting aus stadt.json: Boden, Häuser, Kirchen, Bäume. x = Osten, z = Süden, 1 Einheit = 1 Meter, Gnadenkapelle = Nullpunkt
 import * as T from 'three';
+import {baueStrassen,glatt} from './strasse.js';
 import {rng,cv,tex,fassaden,dach,boden,votiv,material} from './texturen.js';
 export const X0=-330,X1=366,Z0=-205,Z1=305,B=X1-X0,H=Z1-Z0;
 const V3=(x,y,z)=>new T.Vector3(x,y,z);
 export const G=2,GW=B*G,GH=H*G; export const art=new Uint8Array(GW*GH),hoch=new Uint8Array(GW*GH); // 0 frei 1 Haus 2 Wasser 3 Wiese 4 Platz 5 Hindernis 6 Straße
 const zelle=(x,z)=>{const i=(x-X0)*G|0,j=(z-Z0)*G|0;return i<0||j<0||i>=GW||j>=GH?-1:j*GW+i};
+export const hub=new Uint8Array(GW*GH);export const stufe=(x,z)=>{const k=zelle(x,z);return k>=0&&hub[k]?.11:0};
 export const was=(x,z)=>{const k=zelle(x,z);return k<0?1:art[k]};
 export const dachhoehe=(x,z)=>{const k=zelle(x,z);return k<0||art[k]!=1?0:hoch[k]};
 export const zu=(x,z)=>{const w=was(x,z);return w==1||w==2||w==5};
@@ -47,15 +49,13 @@ export function baueWelt(D,S,schoen){
  c.globalCompositeOperation='destination-out';for(const a of D.water){poly(c,a,s);c.fill('evenodd')}c.globalCompositeOperation='source-over';
  for(const q of R)if(q.w>5){c.strokeStyle='#a8a49b';c.lineWidth=(q.w+3.6)*s;linie(c,q.p,s)}
  for(const q of R){c.strokeStyle=q.w>5?'#5a5a5c':'#77756f';c.lineWidth=q.w*s;linie(c,q.p,s)}
- c.lineCap='butt';for(const q of R)if(q.w>=6.5&&q.n!='Kapellplatz'){c.strokeStyle='rgba(236,234,226,.8)';c.lineWidth=.13*s;c.setLineDash([3*s,4.5*s]);linie(c,q.p,s);c.setLineDash([])}
- {for(const[x,z,a]of[[24,42,.2],[4,103,.1],[-91,103,.35],[-13,166,1.35]]){c.save();c.translate((x-X0)*s,(z-Z0)*s);c.rotate(a);c.fillStyle='rgba(238,236,228,.88)';for(let i=-3;i<4;i++)c.fillRect(i*s*1-.27*s,-1.6*s,.54*s,3.2*s);c.restore()}}
- for(let i=0;i<260;i++){const q=R[r()*R.length|0],k=r()*(q.p.length-1)|0,t=r(),a=q.p[k],b=q.p[k+1];c.fillStyle=`rgba(${r()<.5?'40,40,42':'120,118,114'},${.12+r()*.2})`;c.save();c.translate((a[0]+(b[0]-a[0])*t-X0)*s,(a[1]+(b[1]-a[1])*t-Z0)*s);c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));c.fillRect(0,(r()-.5)*(q.w-1.5)*s,(1+r()*7)*s,(.4+r()*1.2)*s);c.restore()}
  // weiche Schatten an den Hauskanten
  c.save();c.globalCompositeOperation='source-atop';c.shadowColor='rgba(22,20,16,.75)';c.shadowBlur=2.6*s;c.fillStyle='#6b665c';for(const b of[...D.b,...sonder]){poly(c,[b.p,...(b.h.length?b.h:[])],s);c.fill('evenodd')}c.restore();
  // ---- Raster für Kollision
  {const[gc,x]=cv(GW,GH);const P=(rings)=>{poly(x,rings,G);x.fill('evenodd')};const lese=(k,h)=>{const d=x.getImageData(0,0,GW,GH).data;for(let i=0;i<art.length;i++)if(d[i*4+3]>120){art[i]=k;if(h)hoch[i]=d[i*4]}x.clearRect(0,0,GW,GH)};x.fillStyle='#fff';
   D.grass.concat(D.lawn,D.wood).forEach(P);lese(3);D.plaza.forEach(P);lese(4);D.lawn.forEach(P);lese(3);D.water.forEach(P);lese(2);
   x.strokeStyle='#fff';for(const q of R){x.lineWidth=(q.w+(q.w>5?3:0))*G;linie(x,q.p,G)}lese(6);
+  for(const q of R)if(q.w>5){x.lineWidth=(q.w+4)*G;linie(x,q.p,G)}{x.globalCompositeOperation='destination-out';for(const q of R){x.lineWidth=q.w*G;linie(x,q.p,G)}x.globalCompositeOperation='source-over';const d=x.getImageData(0,0,GW,GH).data;for(let i=0;i<hub.length;i++)hub[i]=d[i*4+3]>120&&art[i]!=4?1:0;x.clearRect(0,0,GW,GH)}
   for(const b of[...D.b,...sonder]){const h=Math.min(255,Math.round((b.k?hoehe(b):b.h)+2));x.fillStyle=`rgb(${h},0,0)`;P([b.p,...(Array.isArray(b.h)?b.h:[])])}lese(1,1)}
  const sperre=(x,z,q=.4,k=5)=>{for(let a=-q;a<=q;a+=.4)for(let b=-q;b<=q;b+=.4){const i=zelle(x+a,z+b);if(i>=0&&a*a+b*b<=q*q+.05&&art[i]!=1)art[i]=k}};
  // ---- Boden
@@ -68,6 +68,7 @@ export function baueWelt(D,S,schoen){
  const bg=new T.PlaneGeometry(B,H);bg.rotateX(-Math.PI/2);{const u=bg.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,1-u.getY(i))}
  const bo=new T.Mesh(bg,bm);bo.position.set((X0+X1)/2,0,(Z0+Z1)/2);bo.receiveShadow=true;g.add(bo);
  {const m=new T.MeshStandardMaterial({color:0x6d8147,roughness:1}),L=2600;for(const[x0,x1,z0,z1]of[[-L,X0,-L,L],[X1,L,-L,L],[X0,X1,-L,Z0],[X0,X1,Z1,L]]){const q=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2),m);q.position.set((x0+x1)/2,-.03,(z0+z1)/2);g.add(q)}}
+ baueStrassen(R,g,was,(x,z)=>was(x,z)==1);
  // ---- Wasser
  const[wn]=(()=>{const[k,x]=cv(256),q=x.createImageData(256,256),p=q.data;for(let j=0;j<256;j++)for(let i=0;i<256;i++){let a=0,b=0;for(const[u,v,m]of[[1,2,1],[3,-1,.7],[-2,3,.6],[5,4,.35],[-6,5,.3],[9,-7,.2]]){const t=Math.cos((i*u+j*v)/256*Math.PI*2+u*3+v);a+=t*m*u*.12;b+=t*m*v*.12}const l=Math.hypot(a,b,1),o=(j*256+i)*4;p[o]=(a/l*.5+.5)*255;p[o+1]=(b/l*.5+.5)*255;p[o+2]=(1/l*.5+.5)*255;p[o+3]=255}x.putImageData(q,0,0);return[tex(k,0)]})();
  const wm=new T.MeshStandardMaterial({color:0x2f4a42,roughness:.08,metalness:.25,normalMap:wn,normalScale:new T.Vector2(.55,.55)});
