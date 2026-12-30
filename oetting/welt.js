@@ -190,5 +190,5 @@ export function baueWelt(D,S,schoen){
   welt.berge=[berg(1480,150,400,5,0x9fb4cb,-1.25,1.25,2.6),berg(1250,46,160,8,0x8fa58f,-3.2,3.2,1)]}
  // ---- Karte
  const kr=B*2,[kc,k]=cv(kr,H*2);k.fillStyle='#26342f';k.fillRect(0,0,kr,H*2);const kf=(L,f)=>{for(const a of L){poly(k,a,2);k.fillStyle=f;k.fill('evenodd')}};kf(D.grass,'#35513a');kf(D.lawn,'#3d6242');kf(D.wood,'#2c4a33');kf(D.plaza,'#5c6660');kf(D.water,'#3f86a8');k.lineCap=k.lineJoin='round';for(const q of R){k.strokeStyle='#1a2421';k.lineWidth=(q.w+2.4)*2;linie(k,q.p,2)}for(const q of R){k.strokeStyle=q.w>=9?'#e8c66a':q.w>5?'#c9cfca':'#8d9791';k.lineWidth=q.w*2;linie(k,q.p,2)}for(const b of D.b){poly(k,[b.p,...b.h],2);k.fillStyle=b.k=='kirche'||b.k=='basilika'?'#c58f5d':'#46564f';k.fill('evenodd')}for(const b of sonder){poly(k,[b.p],2);k.fillStyle='#d9a063';k.fill()}
- Object.assign(welt,{gruppe:g,mats,wasser:[wm,wb],lampen,lampenMat:le,baum,karte:kc,sprueh:spr,strassen:R,strNah,innen,plaza:D.plaza,park:D.park,netze,wn});return welt}
+ Object.assign(welt,{sperre,gruppe:g,mats,wasser:[wm,wb],lampen,lampenMat:le,baum,karte:kc,sprueh:spr,strassen:R,strNah,innen,plaza:D.plaza,park:D.park,netze,wn});return welt}
 export const welt={};

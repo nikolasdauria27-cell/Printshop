@@ -3,8 +3,8 @@ export function baueCrash(X){
 const {T,S,cam,ich,autos,leute,ton,meld,welt,zu,was,stufe,MA,X0,X1,Z0,Z1,kiStart,raus,kn,schoen}=X;
 const {sin,cos,abs,min,max,hypot,atan2,PI,sign,exp,sqrt,random:rnd}=Math,klemm=(v,a,b)=>max(a,min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const MASSE={hatch:1150,sport:1400,limo:1600,kombi:1650,suv:2150,van:2500},KIPP={hatch:1.05,sport:.75,limo:.95,kombi:.95,suv:1.25,van:1.3};
-const masse=a=>MASSE[a.typ]*(a.einsatz=='rtw'?1.35:1),traeg=a=>masse(a)/3*(a.t.l**2+a.t.w**2);
-const aktiv=a=>a==ich.auto||a.schleu>0||!a.ki&&!a.ein&&(abs(a.vx)+abs(a.vz)>.12||abs(a.om||0)>.05);
+const masse=a=>(MASSE[a.typ]||260)*(a.einsatz=='rtw'?1.35:1),traeg=a=>masse(a)/3*(a.t.l**2+a.t.w**2);
+const aktiv=a=>a==ich.auto&&!a.gast||a.schleu>0||!a.ki&&!a.ein&&(abs(a.vx)+abs(a.vz)>.12||abs(a.om||0)>.05);
 const G=9.81,HC=.55,HO=1.38;
 // ---------- Blech verformen: eigene Kopie der Geometrie, Beule mit Knautschfalten
 const setz=(m,mat)=>{if(m.userData.m&&X.pov()==m.userData.a0)m.userData.m=mat;else m.material=mat};
@@ -46,7 +46,7 @@ function stoss(a,b,px,pz,nx,nz){// n zeigt von b nach a
  const ma=1/masse(a),mb=b?1/masse(b):0,ia=1/traeg(a),ib=b?1/traeg(b):0,rax=px-a.x,raz=pz-a.z,rbx=b?px-b.x:0,rbz=b?pz-b.z:0,oa=a.om||0,ob=b?.om||0;
  const vx=a.vx+oa*raz-(b?b.vx+ob*rbz:0),vz=a.vz-oa*rax-(b?b.vz-ob*rbx:0),vn=vx*nx+vz*nz;if(vn>=0)return 0;const v=-vn,e=.08+.3*exp(-v/3.5),kr=(x,z,u,w)=>z*u-x*w,ca=kr(rax,raz,nx,nz),cb=kr(rbx,rbz,nx,nz);const j=(1+e)*v/(ma+mb+ca*ca*ia+cb*cb*ib);
  const tx=-nz,tz=nx,vt=vx*tx+vz*tz,da=kr(rax,raz,tx,tz),db=kr(rbx,rbz,tx,tz),mu=b?.45:.38,jt=klemm(-vt/(ma+mb+da*da*ia+db*db*ib),-mu*j,mu*j);const Jx=nx*j+tx*jt,Jz=nz*j+tz*jt;
- const los=(o,m1,i1,rx,rz,s)=>{const dvx=Jx*m1*s,dvz=Jz*m1*s,dv=hypot(dvx,dvz);o.vx+=dvx;o.vz+=dvz;o.om=klemm((o.om||0)+kr(rx,rz,Jx,Jz)*i1*s,-7,7);const q=dvx*cos(o.h)-dvz*sin(o.h);if(abs(q)>5){o.kv=(o.kv||0)-q*.26*KIPP[o.typ]*(rnd()*.35+.8)}if(dv>5)o.yv=max(o.yv||0,min(2.6,(dv-4)*.17));o.nv=(o.nv||0)-(dvx*sin(o.h)+dvz*cos(o.h))*.16;o.v=o.vx*sin(o.h)+o.vz*cos(o.h);if(o!=ich.auto){if(dv>1.1){o.schleu=max(o.schleu||0,min(3,.7+dv*.16));if(o.ki)o.ki.warte=2}else if(o.ki)o.ki.warte=max(o.ki.warte,1.4)}else{o.schl=max(o.schl||0,min(1.3,dv*.09));X.schuettel(min(.7,dv*.05));X.unfall(dv)}};
+ const los=(o,m1,i1,rx,rz,s)=>{const dvx=Jx*m1*s,dvz=Jz*m1*s,dv=hypot(dvx,dvz);o.vx+=dvx;o.vz+=dvz;o.om=klemm((o.om||0)+kr(rx,rz,Jx,Jz)*i1*s,-7,7);const q=dvx*cos(o.h)-dvz*sin(o.h);if(abs(q)>5){o.kv=(o.kv||0)-q*.26*(KIPP[o.typ]||.9)*(rnd()*.35+.8)}if(dv>5)o.yv=max(o.yv||0,min(2.6,(dv-4)*.17));o.nv=(o.nv||0)-(dvx*sin(o.h)+dvz*cos(o.h))*.16;o.v=o.vx*sin(o.h)+o.vz*cos(o.h);if(o!=ich.auto){if(dv>1.1){o.schleu=max(o.schleu||0,min(3,.7+dv*.16));if(o.ki)o.ki.warte=2}else if(o.ki)o.ki.warte=max(o.ki.warte,1.4)}else{o.schl=max(o.schl||0,min(1.3,dv*.09));X.schuettel(min(.7,dv*.05));X.unfall(dv)}};
  los(a,ma,ia,rax,raz,1);if(b)los(b,mb,ib,rbx,rbz,-1);
  schaden(a,v,px,pz,nx,nz,b?masse(b)/(masse(a)+masse(b)):.62);if(b)schaden(b,v,px,pz,-nx,-nz,masse(a)/(masse(a)+masse(b)));
  if(v>1.6){const l=nahe(a);ton.crash(v,l);for(let i=0;i<min(5,v*.3);i++)rauch(px,.5+rnd()*.4,pz,.5+v*.02,.9,.6,.3,.7);if(a==ich.auto||b==ich.auto)X.straf(b==ich.auto?a:b,v)}
@@ -93,4 +93,4 @@ function takt(dt){const L=autos,n=L.length;for(const a of L)if(a.ki)a.fuhr=true;
  for(const[P,w]of[[RA,1.9],[FE,.8]])for(const r of P)if(r.t>0){r.t-=dt;const k=1-r.t/r.d;r.s.position.addScaledVector(r.v,dt);r.s.scale.setScalar(r.gr*(.6+k*w));r.s.material.opacity=r.op*min(1,k*8)*(1-k);if(r.t<=0)r.s.visible=false}
  for(let i=RD.length-1;i>=0;i--){const r=RD[i];r.t-=dt;r.v.y-=G*dt;r.g.position.addScaledVector(r.v,dt);if(r.g.position.y<.36){r.g.position.y=.36;r.v.y*=-.45;const f=exp(-dt*.5);r.v.x*=f;r.v.z*=f}const x=r.g.position.x+r.v.x*dt*4,z=r.g.position.z+r.v.z*dt*4;if(zu(x,z)){r.v.x*=-.4;r.v.z*=-.4}const v=hypot(r.v.x,r.v.z);r.w+=v*dt/.36;if(v<.7&&r.v.y<1){r.k=min(1,(r.k||0)+dt*2);r.g.position.y=.36-.24*r.k}r.g.rotation.set(r.w,atan2(r.v.x,r.v.z)||0,(r.k||0)*PI/2,'YXZ');if(r.t<0){r.g.removeFromParent();RD.splice(i,1)}}
  if((auf-=dt)<=0){auf=2.5;aufraeumen()}}
-return{takt,gleiten,stell,schuss,explosion,neu,aktiv,kontakt,kraft:a=>a.wrack||abs(a.kp||0)>.45?0:a.y1>.05?0:a.sd>60?.5:a.sd>30?.8:1,fahrbar:a=>!a.wrack&&abs(a.kp||0)<.6&&!(a.brennt>0),_:{stoss,beule,RD}}}
+return{takt,gleiten,stell,schuss,explosion,neu,aktiv,kontakt,kraft:a=>a.wrack||abs(a.kp||0)>.45?0:a.y1>.05?0:a.sd>60?.5:a.sd>30?.8:1,fahrbar:a=>!a.wrack&&(a.t.moto||abs(a.kp||0)<.6)&&!(a.brennt>0),_:{stoss,beule,RD}}}
