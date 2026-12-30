@@ -1,0 +1,15 @@
+// Alle Geräusche entstehen live, ohne Audiodateien
+let c=null,m,an=true,mo=null,rf=null;const jetzt=()=>c.currentTime;
+const rausch=()=>{const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};let rb;
+const huell=(g,v,a,d)=>{const t=jetzt();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+const stoss=(f,q,v,d,typ='lowpass')=>{if(!c)return;const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=rb;b.type=typ;b.frequency.value=f;b.Q.value=q;huell(g,v,.004,d);s.connect(b).connect(g).connect(m);s.start(0,Math.random());s.stop(jetzt()+d+.1)};
+const klang=(f,v,d,typ='sine',w=0)=>{if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=typ;o.frequency.value=f;const t=jetzt()+w;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(m);o.start(t);o.stop(t+d+.05)};
+export const ton={start(){if(c)return c.resume();try{c=new(window.AudioContext||window.webkitAudioContext)}catch{return}m=c.createGain();m.gain.value=an?.7:0;const k=c.createDynamicsCompressor();m.connect(k).connect(c.destination);rb=rausch();
+  const s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=rb;s.loop=true;b.type='lowpass';b.frequency.value=420;g.gain.value=.018;s.connect(b).connect(g).connect(m);s.start();
+  const f=c.createBiquadFilter();f.type='lowpass';f.Q.value=2;const mg=c.createGain();mg.gain.value=0;const os=[1,.5,1.505].map((q,i)=>{const o=c.createOscillator();o.type=i==1?'square':'sawtooth';const h=c.createGain();h.gain.value=[.5,.35,.16][i];o.connect(h).connect(f);o.start();return[o,q]});f.connect(mg).connect(m);mo={os,f,g:mg};
+  const r=c.createBufferSource(),rf2=c.createBiquadFilter();rf=c.createGain();r.buffer=rb;r.loop=true;rf2.type='bandpass';rf2.frequency.value=950;rf2.Q.value=5;rf.gain.value=0;r.connect(rf2).connect(rf).connect(m);r.start();
+  const vogel=()=>{if(document.hidden){}else{const f0=2600+Math.random()*1800;for(let i=0;i<2+Math.random()*4;i++)klang(f0*(1+(i%2)*.14),.012,.09,'sine',i*.11)}setTimeout(vogel,3000+Math.random()*9000)};vogel()},
+ um(){an=!an;if(m)m.gain.value=an?.7:0;return an},
+ motor(d,l,a){if(!mo)return;const t=jetzt();for(const[o,q]of mo.os)o.frequency.setTargetAtTime((48+d*150)*q,t,.05);mo.f.frequency.setTargetAtTime(240+d*900+l*700,t,.06);mo.g.gain.setTargetAtTime(a?.05+l*.07:0,t,.08);if(!a)rf.gain.setTargetAtTime(0,t,.05)},
+ reifen(v){rf&&rf.gain.setTargetAtTime(Math.min(.25,v),jetzt(),.05)},schritt(h){stoss(h<.5?500:1300,.8,.07,.07)},krach(v){stoss(700,.7,Math.min(.9,v*.05),.4);stoss(2600,2,Math.min(.3,v*.02),.25,'bandpass')},tuer(){stoss(320,1,.45,.16)},hupe(v=1){for(const f of[392,494]){klang(f,.1*v,.5,'sawtooth')}},kling(){klang(1046,.1,.35);klang(1568,.1,.5,'sine',.09)},
+ glocke(n){if(!n)return;for(let i=0;i<4;i++)for(const[q,v,d]of[[.5,.10,4],[1,.12,3],[1.19,.06,2.4],[1.5,.05,2],[2,.06,1.6],[2.67,.03,1]])klang(233*q*(i%2?.84:1),v*.6,d,'sine',i*1.1)}};
