@@ -33,7 +33,7 @@ export function himmel(S,ren,welt,schoen){
  const hem=new T.HemisphereLight(0xffffff,0x887755,.25);S.add(hem);S.fog=new T.FogExp2(0xffffff,.001);
  const pm=new T.PMREMGenerator(ren),es=new T.Scene(),ed=new T.Mesh(new T.SphereGeometry(100,32,20),m);es.add(ed);let alt=null,k=new T.Vector3;
  const ld=new T.Vector3(0,1,0),grau=new T.Color;let envE=99;
- const H={u,sun,z:0,dunkel:0,hoehe:0,setze(ms=Date.now()){const p=sonne(ms),e=p.h*180/Math.PI,z=misch(e),nacht=e<-4.5;H.hoehe=e;H.z=e>4?0:e>-5?1:2;const f=Math.min(1,Math.max(0,(4-e)/10));H.dunkel=f*f*(3-2*f);
+ const H={u,sun,hem,z:0,dunkel:0,hoehe:0,setze(ms=Date.now()){const p=sonne(ms),e=p.h*180/Math.PI,z=misch(e),nacht=e<-4.5;H.hoehe=e;H.z=e>4?0:e>-5?1:2;const f=Math.min(1,Math.max(0,(4-e)/10));H.dunkel=f*f*(3-2*f);
    for(const k of['oben','rand','dunst','sonne'])u[k].value.copy(z[k]);u.stern.value=z.stern;u.wolk.value=z.wolk;const mz=Math.min(1,Math.max(0,(-4.5-e)/4));
    if(nacht)u.sd.value.copy(mond);else u.sd.value.set(Math.sin(p.a)*Math.cos(p.h),Math.sin(p.h),-Math.cos(p.a)*Math.cos(p.h));H.disk=u.disk.value=nacht?mz:1;if(nacht)u.dunst.value.lerp(u.rand.value,1-mz);
    // Für die Schatten steht die Sonne nie ganz flach, sonst werden sie endlos lang

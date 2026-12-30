@@ -9,9 +9,10 @@ const V3=(x,y,z)=>new T.Vector3(x,y,z);
 export const RASTER=new Map;let lk='',lt=null;export const rasterNeu=()=>{lk='';lt=null};
 const zelle=(x,z)=>{const i=Math.floor(x/K),j=Math.floor(z/K),k=i*1000+j;if(k!==lk){lk=k;lt=RASTER.get(k)}return lt?((z-j*K)*2|0)*320+((x-i*K)*2|0):-1};
 export const stufe=(x,z)=>{const k=zelle(x,z);return k>=0&&lt.art[k]&8?.11:0};
-export const was=(x,z)=>{if(x<X0||x>X1||z<Z0||z>Z1)return 1;const k=zelle(x,z);return k<0?0:lt.art[k]&7};
-export const geladen=(x,z)=>zelle(x,z)>=0;
-export const dachhoehe=(x,z)=>{const k=zelle(x,z);return k<0||(lt.art[k]&7)!=1?0:lt.hoch[k]};
+export const innen={f:null,h:null};
+export const was=(x,z)=>{if(x>8000)return innen.f?innen.f(x,z):1;if(x<X0||x>X1||z<Z0||z>Z1)return 1;const k=zelle(x,z);return k<0?0:lt.art[k]&7};
+export const geladen=(x,z)=>x>8000||zelle(x,z)>=0;
+export const dachhoehe=(x,z)=>{if(x>8000)return innen.h?innen.h(x,z):0;const k=zelle(x,z);return k<0||(lt.art[k]&7)!=1?0:lt.hoch[k]};
 export const zu=(x,z)=>{const w=was(x,z);return w==1||w==2||w==5};
 class Sack{constructor(){this.p=[];this.n=[];this.u=[];this.c=[]}
  tri(a,b,c,ua,ub,uc,f,n){if(!n){n=V3().subVectors(b,a).cross(V3().subVectors(c,a)).normalize()}for(const[q,w]of[[a,ua],[b,ub],[c,uc]]){this.p.push(q.x,q.y,q.z);this.n.push(n.x,n.y,n.z);this.u.push(w[0],w[1]);this.c.push(f.r,f.g,f.b)}}

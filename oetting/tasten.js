@@ -1,8 +1,8 @@
 // Tastatur und Controller mit freier Belegung. Eigene Tasten werden auf die Standardtasten übersetzt.
 export const AKTION=[
  ['rennen','Rennen',0,'ShiftLeft'],['springen','Springen',2,'Space'],['einsteigen','Ein- und aussteigen',3,'KeyE'],['angriff','Schlagen, schießen',7,'KeyX'],['zielen','Zielen',6,'KeyG'],['nachladen','Nachladen',1,'KeyR'],['rad','Waffenrad',4,'KeyQ'],['naechste','Nächste Waffe',15,'KeyN'],['kaufen','Laden, Tanken',13,'KeyB'],['handy','Handy',12,'KeyT'],['mission','Auftrag annehmen',5,'KeyO'],
- ['gas','Gas',7,'KeyW'],['bremse','Bremse, rückwärts',6,'KeyS'],['handbremse','Handbremse',5,'Space'],['hupe','Hupe',10,'KeyH'],['sicht','Cockpit oder außen',11,'KeyC'],['karte','Karte',8,'KeyM'],['menue','Pause',9,'Escape']];
-const FEST=new Set(['gas','bremse','handbremse','menue']);
+ ['gas','Gas',7,'KeyW'],['bremse','Bremse, rückwärts',6,'KeyS'],['handbremse','Handbremse',5,'Space'],['nos','NOS zünden',0,'ShiftLeft'],['hupe','Hupe',10,'KeyH'],['sicht','Cockpit oder außen',11,'KeyC'],['karte','Karte',8,'KeyM'],['menue','Pause',9,'Escape']];
+const FEST=new Set(['nos','gas','bremse','handbremse','menue']);
 const PS=['Kreuz','Kreis','Quadrat','Dreieck','L1','R1','L2','R2','Create','Options','L3','R3','Steuerkreuz hoch','Steuerkreuz runter','Steuerkreuz links','Steuerkreuz rechts','PS','Touchpad'],XB=['A','B','X','Y','LB','RB','LT','RT','Ansicht','Menü','L-Stick','R-Stick','Steuerkreuz hoch','Steuerkreuz runter','Steuerkreuz links','Steuerkreuz rechts','Xbox','Teilen'];
 export function baueTasten(st,X){const $=i=>document.getElementById(i);const B=st.belegung||={pad:{},key:{}};B.pad||={};B.key||={};
  const pb=id=>B.pad[id]??AKTION.find(a=>a[0]==id)[2],kb=id=>B.key[id]??AKTION.find(a=>a[0]==id)[3];
