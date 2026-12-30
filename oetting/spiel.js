@@ -19,11 +19,13 @@ const S=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.2,2600);
 let bereit=false;const groesse=()=>{const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};addEventListener('resize',()=>{groesse();if(cam.parent!==undefined&&bereit)ren.render(S,cam)});groesse();
 // ---- Laden
 const L=new GLTFLoader(),tl=new T.TextureLoader(),cib=window.createImageBitmap;try{window.createImageBitmap=undefined}catch{}
-const holen=async n=>{const r=await fetch('m/'+n+'?v=2');if(!r.ok)throw Error(n+' '+r.status);return r},glb=async n=>L.parseAsync(await(await holen(n)).arrayBuffer(),'');
+// Höchstens 4 Dateien gleichzeitig; bricht eine ab (Funkloch, Update im Hintergrund), wird sie bis zu 6-mal neu geholt
+let offen=0;const schlange=[],platzFrei=()=>offen<4?(offen++,Promise.resolve()):new Promise(r=>schlange.push(r)),weiterGeben=()=>{const n=schlange.shift();n?n():offen--};
+const holen=async(n,art='arrayBuffer')=>{await platzFrei();try{for(let i=0;;i++){const ab=new AbortController,uh=setTimeout(()=>ab.abort(),45000);try{const r=await fetch('m/'+n+'?v=2'+(i?'&n='+i:''),{signal:ab.signal});if(!r.ok)throw Error(n+' '+r.status);return await r[art]()}catch(e){if(i>=5)throw e;if(i)$('tx').textContent='Verbindung hakt, ich versuche es weiter …';await new Promise(r=>setTimeout(r,400*2**i))}finally{clearTimeout(uh)}}}finally{weiterGeben()}},glb=async n=>L.parseAsync(await holen(n),'');
 const NP=schoen?9:6;let fertig=0;const dateien=['car','hatch','limo','kombi','suv','van','cockpit','trees','reiter',...Array.from({length:NP},(_,i)=>'p'+(i+1)),'am_geh','am_lauf','am_steh','af_geh','af_steh'],A={};
 const plus=()=>lade(.05+.55*(++fertig)/(dateien.length+1));
-async function laden(){const D=(await holen('stadt.json')).json();await Promise.all(dateien.map(async n=>{A[n]=await glb(n+'.glb');plus()}));try{window.createImageBitmap=cib}catch{}return D}
-let D;try{D=await laden()}catch(e){$('tx').textContent='Ein Teil der Spielwelt konnte nicht geladen werden. Bitte die Seite neu öffnen. ('+e.message+')';throw e}
+async function laden(){const D=holen('stadt.json','json');await Promise.all(dateien.map(async n=>{A[n]=await glb(n+'.glb');plus()}));try{window.createImageBitmap=cib}catch{}return D}
+let D;try{D=await laden()}catch(e){$('tx').textContent='Die Spielwelt konnte nicht ganz geladen werden. Prüf kurz dein Internet. ('+e.message+')';$('neu').hidden=false;throw e}
 lade(.62,'Häuser und Straßen werden gebaut …');await pause();baueWelt(D,S,schoen);lade(.8,'Bäume, Autos und Leute kommen dazu …');await pause();
 const H=himmel(S,ren,welt,schoen);H.setze(st.z||0);
 // ---- Bäume
