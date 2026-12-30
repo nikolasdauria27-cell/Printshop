@@ -19,7 +19,7 @@ const S=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.2,2600);
 let bereit=false;const groesse=()=>{const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};addEventListener('resize',()=>{groesse();if(cam.parent!==undefined&&bereit)ren.render(S,cam)});groesse();
 // ---- Laden
 const L=new GLTFLoader(),tl=new T.TextureLoader(),cib=window.createImageBitmap;try{window.createImageBitmap=undefined}catch{}
-const holen=async n=>{const r=await fetch('m/'+n);if(!r.ok)throw Error(n+' '+r.status);return r},glb=async n=>L.parseAsync(await(await holen(n)).arrayBuffer(),'');
+const holen=async n=>{const r=await fetch('m/'+n+'?v=2');if(!r.ok)throw Error(n+' '+r.status);return r},glb=async n=>L.parseAsync(await(await holen(n)).arrayBuffer(),'');
 const NP=schoen?9:6;let fertig=0;const dateien=['car','hatch','limo','kombi','suv','van','cockpit','trees','reiter',...Array.from({length:NP},(_,i)=>'p'+(i+1)),'am_geh','am_lauf','am_steh','af_geh','af_steh'],A={};
 const plus=()=>lade(.05+.55*(++fertig)/(dateien.length+1));
 async function laden(){const D=(await holen('stadt.json')).json();await Promise.all(dateien.map(async n=>{A[n]=await glb(n+'.glb');plus()}));try{window.createImageBitmap=cib}catch{}return D}
