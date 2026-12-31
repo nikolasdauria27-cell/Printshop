@@ -1,0 +1,4 @@
+// Aufgenommene Bewegungen (Microsoft Rocketbox, MIT-Lizenz), klein verpackt und erst bei Bedarf geladen
+import * as T from 'three';
+const lauf={};
+export function ladeBewegung(A,n){if(A[n])return Promise.resolve(A[n]);return lauf[n]||=fetch(`m/b_${n}.bin?v=1`).then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).then(b=>{const l=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l)));let o=4+l;const Tn=Float32Array.from({length:h.n},(_,i)=>i/15),spur=[];for(const[k,a,c]of h.t){const t=c==1?new Float32Array([0]):Tn;if(a=='q'){const q=new Int16Array(b,o,c*4),f=new Float32Array(c*4);for(let i=0;i<f.length;i++)f[i]=q[i]/32767;spur.push(new T.QuaternionKeyframeTrack(k+'.quaternion',t,f));o+=c*8}else{spur.push(new T.VectorKeyframeTrack(k+'.position',t,new Float32Array(b.slice(o,o+c*12))));o+=c*12}}return A[n]={animations:[new T.AnimationClip('Bip01',-1,spur)]}}).catch(e=>{delete lauf[n];throw e})}
