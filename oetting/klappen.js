@@ -1,5 +1,5 @@
 // Türen, Motorhaube und Kofferraum zum Öffnen. Die Teile werden sauber aus der Karosserie geschnitten; darunter liegen Motor, Sitze und der Subwoofer.
-import * as T from 'three';
+import * as T from 'three';import {hoehe} from './gelaende.js';
 const{sin,cos,abs,min,max,PI,hypot}=Math,klemm=(v,a,b)=>max(a,min(b,v));
 const ST=['paint','glass','teil','licht'];
 // Dreiecke an Ebenen schneiden. Ebene [a,b,c,d]: innen, wenn a·x+b·y+c·z+d>0
@@ -50,7 +50,7 @@ let ph=0;function takt(dt,bass){for(const a of X.autos){const k=a.klapp;if(!k)co
 const kn=document.getElementById('kchips'),CH=['fahrer','beifahrer','haube','heck'].map(n=>{const b=document.createElement('button');b.className='kchip';b.hidden=true;b.onclick=e=>{e.stopPropagation();ton.klick();if(chA)schalt(chA,n)};kn?.append(b);return{n,b}});let chA=null,chN=null,chT=0;const cv=new T.Vector3;
 const ort=(a,n)=>{const P=PLAN[a.typ],s=n=='fahrer'?1:-1;return n=='haube'?[0,P.mitte?.95:P.h[3]+.42,P.h[1]-.05]:n=='heck'?[0,P.k.heck?1.15:1.05,-a.t.l+.05]:[s*a.t.w,1.0,(P.t[0]+P.t[1])/2]};
 function chips(dt,frei){if((chT-=dt)<=0){chT=.2;chA=null;let m=5.2;if(frei)for(const a of X.autos){const d=hypot(a.x-ich.x,a.z-ich.z);if(d<m&&abs(a.v)<.5&&!a.t.moto&&PLAN[a.typ]&&!a.wrack&&!a.netz&&!a.ki&&!a.ein){m=d;chA=a}}}
- chN=null;if(!frei)chA=null;let bd=1e9;for(const c of CH){c.d=1e9;if(!chA){c.b.hidden=true;continue}const[x,y,z]=ort(chA,c.n),s=sin(chA.h),q=cos(chA.h),wx=chA.x+q*x+s*z,wz=chA.z-s*x+q*z;c.d=hypot(wx-ich.x,wz-ich.z);cv.set(wx,(chA.b||0)+y,wz).project(X.cam);if(c.d>2.7||cv.z>1||abs(cv.x)>.96||abs(cv.y)>.9){c.d=1e9;c.b.hidden=true;continue}c.p=[(cv.x+1)/2*innerWidth,(1-cv.y)/2*X.VH()];if(c.d<bd){bd=c.d;chN=c}}
+ chN=null;if(!frei)chA=null;let bd=1e9;for(const c of CH){c.d=1e9;if(!chA){c.b.hidden=true;continue}const[x,y,z]=ort(chA,c.n),s=sin(chA.h),q=cos(chA.h),wx=chA.x+q*x+s*z,wz=chA.z-s*x+q*z;c.d=hypot(wx-ich.x,wz-ich.z);cv.set(wx,(chA.b||0)+y+hoehe(wx,wz),wz).project(X.cam);if(c.d>2.7||cv.z>1||abs(cv.x)>.96||abs(cv.y)>.9){c.d=1e9;c.b.hidden=true;continue}c.p=[(cv.x+1)/2*innerWidth,(1-cv.y)/2*X.VH()];if(c.d<bd){bd=c.d;chN=c}}
  for(const c of CH){if(c.d>1e8)continue;const a=chA,auf=offen(a,c.n),t=(X.taste?.()?X.taste()+': ':'')+name(a,c.n)+(auf?' zu':' auf'),t2=c==chN?t:name(a,c.n)+(auf?' zu':' auf');if(c.b.textContent!=t2)c.b.textContent=t2;c.b.classList.toggle('an',c==chN);c.b.hidden=false;c.b.style.transform=`translate(${c.p[0].toFixed(0)}px,${c.p[1].toFixed(0)}px) translate(-50%,-50%)`}
  return chN}
 const name=(a,n)=>n=='fahrer'?'Fahrertür':n=='beifahrer'?'Beifahrertür':a.typ=='sport'?n=='haube'?'Kofferraum vorn':'Motorhaube':n=='haube'?'Motorhaube':'Kofferraum';

@@ -1,20 +1,20 @@
 // Lädt die Stadt kachelweise rund um den Spieler: rechnen lassen (Worker), anzeigen, wieder wegräumen
 import * as T from 'three';
-import {RASTER,rasterNeu,K,X0,X1,Z0,Z1} from './welt.js';
+import {G,deck} from './gelaende.js';import {RASTER,rasterNeu,K,X0,X1,Z0,Z1} from './welt.js';
 const{floor,max,min,hypot,ceil,PI}=Math;
 export function baueKacheln({S,welt,netz,daten,schoen}){
- const R1=schoen?680:430,R2=schoen?210:135,alle=new Map,offen=new Map,fertig=[],pg=new T.PlaneGeometry(K,K).rotateX(-PI/2);{const u=pg.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,1-u.getY(i))}
+ const R1=schoen?680:430,R2=schoen?210:135,alle=new Map,offen=new Map,fertig=[],pg=new T.PlaneGeometry(K,K,32,32).rotateX(-PI/2);{const u=pg.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,1-u.getY(i))}
  const info={zonen:welt.zonen,sonder:welt.sonder,sperren:welt.sperren.map(s=>s.slice(0,3))};welt.sperren.length=0;
  let W=null,direkt=null,auftrag=[];const antwort=o=>{offen.delete(o.key+o.teil);if(o.fehler)console.warn('Kachel',o.key,o.fehler);else fertig.push(o)};
- const start=async()=>{direkt=null;await import('./kachel.js');self.KACHEL.init(netz,info);direkt=true};
- const bereit=(async()=>{try{W=new Worker(new URL('./kachel.js',import.meta.url));await new Promise((ok,nein)=>{W.onerror=nein;W.onmessage=e=>{if(e.data.key)antwort(e.data)};W.postMessage({netz,welt:info});W.postMessage({key:'9999,9999',str:'{}',teil:'b'});const t=setInterval(()=>{if(fertig.some(o=>o.key=='9999,9999')){clearInterval(t);fertig.length=0;ok()}},20);setTimeout(()=>{clearInterval(t);nein(Error('Zeit'))},12000)});W.onerror=()=>{}}catch(e){W?.terminate?.();W=null;fertig.length=0;await start()}})();
+ const start=async()=>{direkt=null;await import('./kachel.js');self.KACHEL.init(netz,info,G.an?G:null);direkt=true};
+ const bereit=(async()=>{try{W=new Worker(new URL('./kachel.js',import.meta.url));await new Promise((ok,nein)=>{W.onerror=nein;W.onmessage=e=>{if(e.data.key)antwort(e.data)};W.postMessage({netz,welt:info,gel:G.an?{h:G.h,n:G.n,m:G.m,x:G.x,z:G.z,s:G.s,d:G.d}:null});W.postMessage({key:'9999,9999',str:'{}',teil:'b'});const t=setInterval(()=>{if(fertig.some(o=>o.key=='9999,9999')){clearInterval(t);fertig.length=0;ok()}},20);setTimeout(()=>{clearInterval(t);nein(Error('Zeit'))},12000)});W.onerror=()=>{}}catch(e){W?.terminate?.();W=null;fertig.length=0;await start()}})();
  const stelle=(key,teil)=>{offen.set(key+teil,1);const str=daten[key]||'{}';if(W)W.postMessage({key,str,teil});else auftrag.push([key,str,teil])};
  const geo=a=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(a.p,3));g.setAttribute('normal',new T.BufferAttribute(a.n,4,true));g.setAttribute('uv',new T.BufferAttribute(a.u,2));g.setAttribute('color',new T.BufferAttribute(a.c,4,true));g.setIndex(new T.BufferAttribute(a.i,1));g.computeBoundingSphere();return g};
  const FLACH={A:1,M:1,B:1,P:1,K:1};
  const gruppe=(k,o)=>{const g=new T.Group;g.position.set(k.x,0,k.z);for(const m in o){const q=new T.Mesh(geo(o[m]),welt.mats[m]);q.receiveShadow=true;q.castShadow=!FLACH[m];q.matrixAutoUpdate=false;g.add(q)}g.matrixAutoUpdate=false;g.updateMatrix();S.add(g);return g};
  const bild=(k,b)=>{const t=new T.DataTexture(b.q,b.n,b.n,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;t.onUpdate=()=>{t.image={data:null,width:b.n,height:b.n};t.onUpdate=null};if(k.boden.material.map){k.boden.material.map.dispose()}k.boden.material.map=t};
  const los=g=>{if(!g)return;g.removeFromParent();g.traverse(m=>m.geometry&&m.geometry!=pg&&m.geometry.dispose())};
- const wasserG=new T.PlaneGeometry(K,K).rotateX(-PI/2);
+ const wasserG=new T.PlaneGeometry(K,K,32,32).rotateX(-PI/2);
  const Mx=new T.Matrix4,Q=new T.Quaternion,up=new T.Vector3(0,1,0),P=new T.Vector3,Sk=new T.Vector3;let lNeu=true;
  function setze(o){const[ix,iz]=o.key.split(',').map(Number);let k=alle.get(o.key);
   if(o.art){if(k)weg(k);k={key:o.key,ix,iz,x:ix*K,z:iz*K,art:o.art,hoch:o.hoch,stell:o.stell,lampen:o.lampen};alle.set(o.key,k);RASTER.set(ix*1000+iz,k);rasterNeu();
