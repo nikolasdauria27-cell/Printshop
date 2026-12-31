@@ -2,7 +2,7 @@
 // x = Osten, z = Süden, 1 Einheit = 1 Meter, Gnadenkapelle = Nullpunkt
 import * as T from 'three';
 import {rng,cv,tex,normal,fassaden,dach,boden,votiv,material} from './texturen.js';
-import {asphalt,platten} from './strasse.js';import {deck,ebene,hoehe} from './gelaende.js';
+import {belag,strich,asphalt,platten} from './strasse.js';import {deck,ebene,hoehe} from './gelaende.js';
 export const K=160,X0=-2560,X1=3680,Z0=-3200,Z1=2240;
 const V3=(x,y,z)=>new T.Vector3(x,y,z);
 // Raster der geladenen Kacheln, 2 Zellen je Meter: Bits 0-2 = 0 frei 1 Haus 2 Wasser 3 Wiese 4 Platz 5 Hindernis 6 Straße, Bit 3 = Gehweg
@@ -49,7 +49,7 @@ export function baueWelt(N,S,schoen){
   dach:new T.MeshStandardMaterial({map:da.map,normalMap:da.normalMap,vertexColors:true,roughness:.82,side:T.DoubleSide}),kupfer:new T.MeshStandardMaterial({map:da.map,vertexColors:true,roughness:.6,metalness:.25,side:T.DoubleSide}),metall:new T.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.9}),stein:new T.MeshStandardMaterial({map:X.glatt.map,vertexColors:true,roughness:.85})};
  for(const k in mats){const m=mats[k];if(k!='metall'&&k!='kupfer')m.metalness=m.metalness&&k!='kupfer'?0:m.metalness}
  // Straßenflächen, gleiche Namen wie in kachel.js
- {const A=asphalt(),P=platten();for(const t of Object.values(P))t.repeat.set(1,1);const of=(m,f,u)=>{m.polygonOffset=true;m.polygonOffsetFactor=f;m.polygonOffsetUnits=u;return m};mats.A=of(new T.MeshStandardMaterial({...A,vertexColors:true,roughness:.95,normalScale:new T.Vector2(.8,.8),envMapIntensity:.7}),-1,-2);mats.M=of(new T.MeshStandardMaterial({color:0xf0eee6,vertexColors:true,roughness:.7}),-2,-6);mats.P=new T.MeshStandardMaterial({...P,vertexColors:true,roughness:.9});mats.B=new T.MeshStandardMaterial({color:0xb9b5ab,vertexColors:true,roughness:.8});
+ {const A=asphalt(),P=platten();for(const t of Object.values(P))t.repeat.set(1,1);const of=(m,f,u)=>{m.polygonOffset=true;m.polygonOffsetFactor=f;m.polygonOffsetUnits=u;return m};mats.A=of(new T.MeshStandardMaterial({...A,vertexColors:true,roughness:.95,normalScale:new T.Vector2(.8,.8),envMapIntensity:.7}),-1,-2);belag(mats.A);mats.M=of(new T.MeshStandardMaterial({color:0xf0eee6,vertexColors:true,roughness:.7}),-2,-6);strich(mats.M);mats.P=new T.MeshStandardMaterial({...P,vertexColors:true,roughness:.9});mats.B=new T.MeshStandardMaterial({color:0xb9b5ab,vertexColors:true,roughness:.8});
  const[c,x]=cv(256);x.fillStyle='#3b3b3d';x.beginPath();x.arc(128,128,124,0,7);x.fill();x.strokeStyle='#77777a';x.lineWidth=7;x.beginPath();x.arc(128,128,112,0,7);x.stroke();for(let i=-5;i<6;i++)for(let j=-5;j<6;j++)if(i*i+j*j<26){x.fillStyle=(i+j)%2?'#6b6b6e':'#2a2a2c';x.fillRect(128+i*18-7,128+j*18-7,14,14)}mats.K=of(new T.MeshStandardMaterial({map:tex(c),alphaTest:.5,roughness:.5,metalness:.6}),-2,-6)}
  const saecke=new Map(),sack=(m,x,z)=>{const k=m+'|'+Math.floor((x+400)/125)+'|'+Math.floor((z+300)/125);if(!saecke.has(k))saecke.set(k,new Sack());return saecke.get(k)};
  // Straßennetz mit Suchraster

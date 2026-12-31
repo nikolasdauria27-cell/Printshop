@@ -1,19 +1,36 @@
 // Autos: Klarlack mit Spiegelung von Himmel und Häuserzeile, Scheiben mit Innenraum, Leuchten mit Innenleben, Chrom und Gummi
 import * as T from 'three';
+import {UMW,UMWP} from './kino.js';
 const GEMEINSAM=`varying vec3 vLp,vLd;
 #ifdef USE_ENVMAP
-vec3 autoSpiegel(vec3 R,float rau){vec3 e=textureCubeUV(envMap,envMapRotation*R,rau).rgb*HELL;float az=atan(R.x,R.z)*7.+dot(cameraPosition.xz,vec2(.021,.017)),b=floor(az),f=fract(az);float h1=fract(sin(b*127.1)*43758.5),h2=fract(sin((b+1.)*127.1)*43758.5);float ho=mix(.07+h1*.15,.07+h2*.15,smoothstep(.86,.96,f));float m=smoothstep(ho-.03-rau*.3,ho+.03+rau*.3,R.y),g=smoothstep(-.12,.02,R.y);return mix(e*(.20+.10*h1)*g+e*.16*(1.-g),e*1.12,m);}
+uniform samplerCube umw;uniform vec4 umwP;
+vec3 autoSpiegel(vec3 R,float rau){vec3 e=textureCubeUV(envMap,envMapRotation*R,rau).rgb*HELL;float az=atan(R.x,R.z)*7.+dot(cameraPosition.xz,vec2(.021,.017)),b=floor(az),f=fract(az);float h1=fract(sin(b*127.1)*43758.5),h2=fract(sin((b+1.)*127.1)*43758.5);float ho=mix(.07+h1*.15,.07+h2*.15,smoothstep(.86,.96,f));float m=smoothstep(ho-.03-rau*.3,ho+.03+rau*.3,R.y),g=smoothstep(-.12,.02,R.y);vec3 b0=mix(e*(.20+.10*h1)*g+e*.16*(1.-g),e*1.12,m);
+#ifndef OHNE_GEL
+ if(umwP.w>0.&&rau<.3){float k=umwP.w*(1.-smoothstep(7.,16.,distance(vOrt.xz,umwP.xz)));if(k>0.){vec3 r=normalize(R*11.+(vOrt-umwP.xyz)),c=textureCube(umw,r).rgb;if(rau>.1)c=(c+textureCube(umw,r+vec3(.05,.03,0.)).rgb+textureCube(umw,r+vec3(-.04,0.,.05)).rgb+textureCube(umw,r+vec3(0.,-.05,-.04)).rgb)*.25;b0=mix(b0,min(c,vec3(24.)),k);}}
+#endif
+return b0;}
 #endif
 float autoFres(vec3 n,vec3 v,float f0){float c=clamp(dot(n,v),0.,1.);float q=1.-c;return f0+(1.-f0)*q*q*q*q*q;}
 `;
-const VERT=q=>{q.vertexShader='varying vec3 vLp,vLd;attribute vec4 lb;varying vec4 vLb;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvLp=position;vLd=transpose(mat3(modelViewMatrix))*mvPosition.xyz;\n#ifdef LAMPE\nvLb=lb;\n#endif')};
+const VERT=q=>{q.vertexShader='varying vec3 vLp,vLd;\n#ifdef FUGEN\nattribute vec4 fu0,fu1,fu2;varying vec4 vF0,vF1,vF2;\n#endif\nattribute vec4 lb;varying vec4 vLb;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvLp=position;vLd=transpose(mat3(modelViewMatrix))*mvPosition.xyz;\n#ifdef FUGEN\nvF0=fu0;vF1=fu1;vF2=fu2;\n#endif\n#ifdef LAMPE\nvLb=lb;\n#endif')};
 const R=`vec3 av=normalize(vViewPosition),an0=normalize(normal),aR=inverseTransformDirection(reflect(-av,an0),viewMatrix);`;
-const an=(m,name,frag,def)=>{m.defines={...m.defines,HELL:'1.0',...def};m.onBeforeCompile=q=>{m.userData.vor?.(q);VERT(q);frag(q)};m.customProgramCacheKey=()=>'auto-'+name;const c0=m.clone;m.clone=function(){const c=c0.call(this);an(c,name,frag,def);return c};return m};
+const an=(m,name,frag,def)=>{m.defines={...m.defines,HELL:'1.0',...def};m.onBeforeCompile=q=>{q.uniforms.umw=UMW;q.uniforms.umwP=UMWP;m.userData.vor?.(q);VERT(q);frag(q)};m.customProgramCacheKey=()=>'auto-'+name;const c0=m.clone;m.clone=function(){const c=c0.call(this);an(c,name,frag,def);return c};return m};
 const vorLicht=(q,t)=>{q.fragmentShader=q.fragmentShader.replace('void main() {',GEMEINSAM+'void main() {').replace('#include <opaque_fragment>',t+'\n#include <opaque_fragment>')};
+// Fugen: Abstand zum Umriss von Tür, Haube, Klappe; Breite wächst mit der Entfernung und wird dafür blasser
+const FUGE=`varying vec4 vF0,vF1,vF2;
+float fuK(vec2 p,vec4 b,float r){vec2 c=(b.xy+b.zw)*.5,h=(b.zw-b.xy)*.5-r;vec2 d=abs(p-c)-h;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+float fuL(float d,float w){float a=fwidth(d)*1.1;return(1.-smoothstep(w,w+a,abs(d)))*clamp(w*2.2/(a+1e-5),0.,1.);}
+float fuge(){if(vF1.z<.1)return 0.;vec3 g=normalize(cross(dFdx(vLp),dFdy(vLp)));float s=smoothstep(.35,.6,abs(g.x)),o=smoothstep(.3,.5,abs(g.y)),l=0.;
+ if(vF0.y>vF0.x)l=max(l,fuL(fuK(vLp.zy,vec4(vF0.x,vF0.z,vF0.y,vF0.w),.07),.0045)*s);
+ l=max(l,fuL(fuK(vec2(abs(vLp.x),vLp.z),vec4(-vF1.z,vF1.x,vF1.z,vF1.y),.10),.0045)*o);
+ if(vF2.x>1.5)l=max(l,fuL(fuK(vec2(abs(vLp.x),vLp.y),vec4(-vF2.w,vF2.y,vF2.w,vF2.z+.3),.08),.0045)*step(vLp.z,-1.)*smoothstep(.35,.6,abs(g.z)));else if(vF2.x>.5)l=max(l,fuL(fuK(vec2(abs(vLp.x),vLp.z),vec4(-vF2.w,vF2.y,vF2.w,vF2.z),.08),.0045)*o);
+ if(vLp.x<0.)l=max(l,fuL(fuK(vec2(vLp.z,vLp.y),vec4(vF1.w-.075,.80,vF1.w+.075,.94),.035),.003)*s);return l;}
+`;
 export const lackArt=m=>an(m,'lack',q=>{q.fragmentShader=q.fragmentShader.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n{float bl=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.);diffuseColor.rgb*=.72+.5*bl*bl;}');
  vorLicht(q,`#ifdef USE_ENVMAP
 {${R}float kl=1.-smoothstep(.3,.62,material.roughness),f=autoFres(an0,av,.085)*kl;outgoingLight+=diffuseColor.rgb*autoSpiegel(inverseTransformDirection(an0,viewMatrix),.75)*.40*(1.-metalnessFactor*.5);outgoingLight*=.42+.58*smoothstep(.12,.55,vLp.y);outgoingLight=mix(outgoingLight,autoSpiegel(aR,.05)*1.25,f);}
-#endif`)});
+#endif
+outgoingLight*=1.-fuge()*.88;`);q.fragmentShader=q.fragmentShader.replace('void main() {',FUGE+'void main() {')},{FUGEN:1});
 // Hinter der Scheibe: Sitze, Kopfstützen, Lenkrad und je nachdem ein Fahrer, als Ebenen im Blickstrahl
 export const glasArt=(m,fahrer)=>an(m,fahrer?'glasF':'glas',q=>vorLicht(q,`#ifdef USE_ENVMAP
 {${R}an0=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));if(dot(an0,av)<0.)an0=-an0;aR=inverseTransformDirection(reflect(-av,an0),viewMatrix);vec3 d=normalize(vLd),in0=vec3(.006,.007,.008);float tn=99.;

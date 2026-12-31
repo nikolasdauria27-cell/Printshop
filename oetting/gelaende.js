@@ -20,7 +20,8 @@ export function deck(x,z,ux=0,uz=0,rand=0){const L=zell.get(floor(x/ZG)*1000+flo
 export const ebene=(x,z,b)=>{const d=deck(x,z);return d<=.02?0:d<1.3||b>d-1.6?d:0};
 // ---------- Eingriff in die Shader von three.js
 const FN=`uniform highp sampler2D uGel;
-vec3 gelH(vec2 p){if(p.x>7000.)return vec3(0.);vec2 gr=vec2(textureSize(uGel,0)),q=clamp((p-vec2(${G.x}.,${G.z}.))/${G.s}.,vec2(0.),gr-1.001);ivec2 i=ivec2(floor(q));vec2 f=q-floor(q);vec3 b=texelFetch(uGel,i+ivec2(0,1),0).rgb,d=texelFetch(uGel,i+ivec2(1,0),0).rgb;if(f.x+f.y<1.){vec3 a=texelFetch(uGel,i,0).rgb;return a+f.x*(d-a)+f.y*(b-a);}vec3 c=texelFetch(uGel,i+1,0).rgb;return c+(1.-f.x)*(b-c)+(1.-f.y)*(d-c);}
+layout(location=15) in highp vec4 aStarr;
+vec3 gelH(vec2 p){if(p.x>7000.)return vec3(0.);if(aStarr.w>1.5)return vec3(aStarr.x+dot(aStarr.yz,p),aStarr.yz);vec2 gr=vec2(textureSize(uGel,0)),q=clamp((p-vec2(${G.x}.,${G.z}.))/${G.s}.,vec2(0.),gr-1.001);ivec2 i=ivec2(floor(q));vec2 f=q-floor(q);vec3 b=texelFetch(uGel,i+ivec2(0,1),0).rgb,d=texelFetch(uGel,i+ivec2(1,0),0).rgb;if(f.x+f.y<1.){vec3 a=texelFetch(uGel,i,0).rgb;return a+f.x*(d-a)+f.y*(b-a);}vec3 c=texelFetch(uGel,i+1,0).rgb;return c+(1.-f.x)*(b-c)+(1.-f.y)*(d-c);}
 `;export const GEL_FN=FN;
 const C=T.ShaderChunk;C.fog_pars_vertex='#ifndef OHNE_GEL\n'+FN+'#endif\n'+C.fog_pars_vertex;
 C.project_vertex=C.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;',`
